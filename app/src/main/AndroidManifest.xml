@@ -29,6 +29,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".RecuperarPasswordActivity" />
+        <activity android:name=".VerificacionCodigoActivity" />
+        <activity android:name=".NuevaPasswordActivity" />
+        <activity android:name=".ExitoPasswordActivity" />
         <activity
             android:name=".ScannerActivity"
             android:exported="false"

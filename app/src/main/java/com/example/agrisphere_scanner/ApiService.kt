@@ -56,6 +56,32 @@ data class AsistenciaResponse(
     val message: String
 )
 
+data class SolicitarCodigoRequest(
+    val correo: String
+)
+
+data class VerificarCodigoRequest(
+    val correo: String,
+    val codigo_otp: String
+)
+
+data class ResetPasswordRequest(
+    val correo: String,
+    val reset_token: String,
+    val nueva_password: String
+)
+
+// Respuesta genérica para cuando el server solo dice "Ok, correo enviado" o "Código correcto"
+data class GenericMessageResponse(
+    val message: String,
+    val status: String? = null
+)
+
+data class VerificarCodigoResponse(
+    val message: String? = null,
+    val reset_token: String // Atrapa el token enviado por el backend
+)
+
 // ==========================================
 // LAS RUTAS (EL MENÚ)
 // ==========================================
@@ -80,4 +106,19 @@ interface ApiService {
         @Body request: AsistenciaRequest
     ): Response<AsistenciaResponse>
 
+    // 4. ENDPOINTS DE RECUPERACIÓN (INV-22)
+    @POST("api/auth/recuperar-password")
+    suspend fun solicitarCodigoRecuperacion(
+        @Body request: com.example.agrisphere_scanner.SolicitarCodigoRequest
+    ): Response<com.example.agrisphere_scanner.GenericMessageResponse>
+
+    @POST("api/auth/verificar-codigo")
+    suspend fun verificarCodigoOtp(
+        @Body request: com.example.agrisphere_scanner.VerificarCodigoRequest
+    ): Response<com.example.agrisphere_scanner.VerificarCodigoResponse>
+
+    @POST("api/auth/reset-password")
+    suspend fun cambiarPasswordFinal(
+        @Body request: com.example.agrisphere_scanner.ResetPasswordRequest
+    ): Response<com.example.agrisphere_scanner.GenericMessageResponse>
 }

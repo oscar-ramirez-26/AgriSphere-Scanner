@@ -4,12 +4,14 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.jvm.java
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,6 +21,16 @@ class MainActivity : AppCompatActivity() {
         val etEmail = findViewById<EditText>(R.id.etEmail)
         val etPassword = findViewById<EditText>(R.id.etPassword)
         val btnLogin = findViewById<Button>(R.id.btnLogin)
+
+        //placeholder para el flujo de "olvidé mi contraseña"
+        //reemplazar el toast con un Intent hacia la pantalla de recuperación cuando el backend esté listo
+        val tvForgotPassword = findViewById<TextView>(R.id.tvForgotPassword) // Asegúrate de que el ID coincida con tu XML
+
+        tvForgotPassword.setOnClickListener {
+            // Quitamos el Toast y lanzamos la nueva actividad
+            val intent = Intent(this, RecuperarPasswordActivity::class.java)
+            startActivity(intent)
+        }
 
         btnLogin.setOnClickListener {
             val usuarioIngresado = etEmail.text.toString() // se ingresa el usuario, no el correo
@@ -49,22 +61,21 @@ class MainActivity : AppCompatActivity() {
                             if (response.isSuccessful) {
                                 val token = response.body()?.data?.access_token
 
-                                // 3. ALERT DIALOG ADAPTADO PARA EL ESCÁNER
-                                android.app.AlertDialog.Builder(this@MainActivity)
-                                    .setTitle("¡Login Exitoso!")
-                                    .setMessage("Bienvenido al sistema de Encargados.\n\nTu Token:\n$token")
-                                    .setPositiveButton("Abrir Escáner") { _, _ ->
-                                        // Hacemos el viaje a la NUEVA pantalla del escáner
-                                        val intent = Intent(this@MainActivity, ScannerActivity::class.java)
-                                        intent.putExtra("TOKEN_JWT", token)
-                                        startActivity(intent)
+                                // Se almacena el token JWT localmente y se limpia el stack de navegación para evitar el retorno al Login.
+                                if (token != null) {
+                                    // 1. Guardamos el token en la memoria del teléfono
+                                    val sharedPreferences = getSharedPreferences("SesionUsuario", MODE_PRIVATE)
+                                    sharedPreferences.edit().putString("TOKEN_JWT", token).apply()
 
-                                        // Opcional pero recomendado: Cierra la pantalla de Login para que
-                                        // no puedan regresar a ella dándole al botón de "Atrás" en el celular
-                                        finish()
-                                    }
-                                    .setCancelable(false)
-                                    .show()
+                                    Toast.makeText(this@MainActivity, "¡Sesión iniciada!", Toast.LENGTH_SHORT).show()
+
+                                    // 2. Lanza la nueva interfaz donde se mostrará el QR
+                                    //val intent = Intent(this@MainActivity, EstadoLaboralActivity::class.java)
+                                    //startActivity(intent)
+
+                                    // 3. Destruimos el Login para que no se pueda regresar a él
+                                    finish()
+                                }
 
                             } else {
                                 val errorBody = response.errorBody()?.string()

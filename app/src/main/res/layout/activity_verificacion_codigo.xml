@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.github.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="32dp"
+    android:background="#F8F9FA"
+    android:gravity="center_horizontal">
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Círculo con ícono de escudo/candado -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="70dp"
+        android:layout_height="70dp"
+        app:cardCornerRadius="35dp"
+        app:cardBackgroundColor="#00695C"
+        app:cardElevation="0dp"
+        android:layout_marginBottom="24dp">
+        <ImageView
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_gravity="center"
+            android:src="@android:drawable/ic_lock_lock"
+            app:tint="#FFFFFF" />
+    </androidx.cardview.widget.CardView>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Código de Verificación"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        android:textColor="#004D40"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ingresa el código de 6 dígitos que enviamos a tu correo electrónico."
+        android:textAlignment="center"
+        android:textSize="14sp"
+        android:textColor="#5f6368"
+        android:layout_marginBottom="32dp" />
+
+    <!-- Contenedor para las 6 casillas del código -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginBottom="32dp">
+
+        <!-- Casilla 1 -->
+        <EditText
+            android:id="@+id/etDigit1"
+            android:layout_width="45dp"
+            android:layout_height="55dp"
+            android:layout_margin="4dp"
+            android:background="@android:drawable/editbox_background_normal"
+            android:gravity="center"
+            android:inputType="number"
+            android:maxLength="1"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+        <!-- Casilla 2 -->
+        <EditText
+            android:id="@+id/etDigit2"
+            android:layout_width="45dp"
+            android:layout_height="55dp"
+            android:layout_margin="4dp"
+            android:background="@android:drawable/editbox_background_normal"
+            android:gravity="center"
+            android:inputType="number"
+            android:maxLength="1"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+        <!-- Casilla 3 -->
+        <EditText
+            android:id="@+id/etDigit3"
+            android:layout_width="45dp"
+            android:layout_height="55dp"
+            android:layout_margin="4dp"
+            android:background="@android:drawable/editbox_background_normal"
+            android:gravity="center"
+            android:inputType="number"
+            android:maxLength="1"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+        <!-- Casilla 4 -->
+        <EditText
+            android:id="@+id/etDigit4"
+            android:layout_width="45dp"
+            android:layout_height="55dp"
+            android:layout_margin="4dp"
+            android:background="@android:drawable/editbox_background_normal"
+            android:gravity="center"
+            android:inputType="number"
+            android:maxLength="1"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+        <!-- Casilla 5 -->
+        <EditText
+            android:id="@+id/etDigit5"
+            android:layout_width="45dp"
+            android:layout_height="55dp"
+            android:layout_margin="4dp"
+            android:background="@android:drawable/editbox_background_normal"
+            android:gravity="center"
+            android:inputType="number"
+            android:maxLength="1"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+        <!-- Casilla 6 -->
+        <EditText
+            android:id="@+id/etDigit6"
+            android:layout_width="45dp"
+            android:layout_height="55dp"
+            android:layout_margin="4dp"
+            android:background="@android:drawable/editbox_background_normal"
+            android:gravity="center"
+            android:inputType="number"
+            android:maxLength="1"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Botón Verificar -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnVerificarCodigo"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="Verificar Código"
+        android:backgroundTint="#00695C"
+        app:cornerRadius="8dp"
+        android:layout_marginBottom="24dp" />
+
+    <!-- Botón Reenviar -->
+    <TextView
+        android:id="@+id/tvReenviarCodigo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Reenviar código"
+        android:textColor="#00695C"
+        android:textStyle="bold"
+        android:padding="8dp" />
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+</LinearLayout>
