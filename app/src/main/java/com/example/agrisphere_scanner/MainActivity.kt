@@ -69,9 +69,9 @@ class MainActivity : AppCompatActivity() {
 
                                     Toast.makeText(this@MainActivity, "¡Sesión iniciada!", Toast.LENGTH_SHORT).show()
 
-                                    // 2. Lanza la nueva interfaz donde se mostrará el QR
-                                    //val intent = Intent(this@MainActivity, EstadoLaboralActivity::class.java)
-                                    //startActivity(intent)
+                                    // 2. Lanzamos el cascarón principal con la barra inferior y el Dashboard
+                                    val intent = Intent(this@MainActivity, DashboardEncargadoActivity::class.java)
+                                    startActivity(intent)
 
                                     // 3. Destruimos el Login para que no se pueda regresar a él
                                     finish()
