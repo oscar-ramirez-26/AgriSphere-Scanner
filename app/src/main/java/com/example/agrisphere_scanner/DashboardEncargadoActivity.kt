@@ -35,6 +35,7 @@ class DashboardEncargadoActivity : AppCompatActivity() {
                 }
                 R.id.nav_historial -> {
                     replaceFragment(HistorialFragment())
+                    //replaceFragment(AsistenciaIndividualFragment())
                     true
                 }
                 else -> false

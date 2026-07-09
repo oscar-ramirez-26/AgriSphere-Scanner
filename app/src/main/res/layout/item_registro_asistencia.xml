@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:padding="16dp"
+    android:gravity="center_vertical"
+    android:background="?android:attr/selectableItemBackground"
+    android:layout_marginBottom="4dp">
+
+    <!-- Foto del trabajador -->
+    <ImageView
+        android:id="@+id/ivFotoAsistencia"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/fondo_redondeado_blanco"
+        android:backgroundTint="#E2E8F8"
+        android:src="@android:drawable/ic_menu_camera" />
+
+    <!-- Nombre y ubicación/fecha -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:layout_marginStart="16dp">
+
+        <TextView
+            android:id="@+id/tvNombreRegistro"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Carlos Mendoza"
+            android:textColor="#151C27"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvSubtituloRegistro"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Invernadero A-01"
+            android:textColor="#3D4A3D"
+            android:textSize="12sp"
+            android:layout_marginTop="2dp"/>
+    </LinearLayout>
+
+    <!-- Etiqueta de estado -->
+    <TextView
+        android:id="@+id/tvEtiquetaEstado"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/fondo_etiqueta_estado"
+        android:backgroundTint="#D1FAE5"
+        android:textColor="#059669"
+        android:text="● Asistencia"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp"
+        android:layout_marginEnd="12dp"/>
+
+    <!-- Hora -->
+    <TextView
+        android:id="@+id/tvHoraRegistro"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="07:55 AM"
+        android:textColor="#3D4A3D"
+        android:textSize="14sp"
+        android:layout_marginEnd="8dp"/>
+
+    <!-- Menú de tres puntos -->
+    <ImageView
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:src="@android:drawable/ic_menu_more"
+        app:tint="#3D4A3D" />
+
+</LinearLayout>
