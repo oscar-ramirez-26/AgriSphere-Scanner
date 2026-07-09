@@ -25,6 +25,10 @@ class DashboardEncargadoActivity : AppCompatActivity() {
                     replaceFragment(DashboardFragment())
                     true
                 }
+                R.id.nav_invernaderos -> {
+                    replaceFragment(InvernaderosFragment())
+                    true
+                }
                 R.id.nav_escanear -> {
                     replaceFragment(ScannerFragment())
                     true

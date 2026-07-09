@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layout_marginBottom="24dp">
+
+    <!-- Encabezado del Invernadero -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingBottom="12dp">
+
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/round_align_vertical_center_24"
+            app:tint="#006E2F"/>
+
+        <TextView
+            android:id="@+id/tvTituloInvernadero"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:text="Invernadero 01"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#151C27" />
+
+        <!-- Etiqueta de asignados -->
+        <TextView
+            android:id="@+id/tvAsignados"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="2 Asignados"
+            android:textSize="12sp"
+            android:textColor="#3D4A3D"
+            android:background="@drawable/fondo_redondeado_blanco"
+            android:backgroundTint="#E2E8F8"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="4dp"/>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#E5E7EB"
+        android:layout_marginBottom="16dp"/>
+
+    <!-- Lista Horizontal de Trabajadores -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvTrabajadores"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:clipToPadding="false"
+        android:paddingEnd="16dp"/>
+
+</LinearLayout>
