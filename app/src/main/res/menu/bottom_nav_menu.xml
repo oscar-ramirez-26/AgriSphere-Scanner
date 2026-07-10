@@ -11,12 +11,12 @@
         android:title="Invernaderos" />
 
     <item
-        android:id="@+id/nav_escanear"
-        android:icon="@android:drawable/ic_menu_camera"
-        android:title="Escanear" />
-
-    <item
         android:id="@+id/nav_historial"
         android:icon="@android:drawable/ic_menu_recent_history"
         android:title="Historial" />
+
+    <item
+        android:id="@+id/nav_monitoreo"
+        android:icon="@drawable/baseline_bug_report_24"
+        android:title="Monitoreo" />
 </menu>

@@ -29,13 +29,13 @@ class DashboardEncargadoActivity : AppCompatActivity() {
                     replaceFragment(InvernaderosFragment())
                     true
                 }
-                R.id.nav_escanear -> {
-                    replaceFragment(ScannerFragment())
-                    true
-                }
                 R.id.nav_historial -> {
                     replaceFragment(HistorialFragment())
                     //replaceFragment(AsistenciaIndividualFragment())
+                    true
+                }
+                R.id.nav_monitoreo -> {
+                    replaceFragment(ResumenMonitoreoFragment())
                     true
                 }
                 else -> false
