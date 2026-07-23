@@ -4,6 +4,8 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
+import retrofit2.http.GET
+import retrofit2.http.Query
 
 // ==========================================
 // MODELOS DEL LOGIN
@@ -83,6 +85,22 @@ data class VerificarCodigoResponse(
 )
 
 // ==========================================
+// MODELOS DE MONITOREO
+// ==========================================
+data class ReporteMonitoreoResponse(
+    val id_reporte: Int,
+    val fecha_registro: String,
+    val id_invernadero: Int,
+    val id_usuario: Int
+)
+
+data class HistorialResponse(
+    val status: String,
+    val message: String,
+    val data: List<ReporteMonitoreoResponse>
+)
+
+// ==========================================
 // LAS RUTAS (EL MENÚ)
 // ==========================================
 interface ApiService {
@@ -121,4 +139,11 @@ interface ApiService {
     suspend fun cambiarPasswordFinal(
         @Body request: com.example.agrisphere_scanner.ResetPasswordRequest
     ): Response<com.example.agrisphere_scanner.GenericMessageResponse>
+
+    @GET("api/monitoreo/reportes/historial")
+    suspend fun obtenerHistorialMonitoreo(
+        @Query("fecha") fecha: String? = null,
+        @Query("id_invernadero") idInvernadero: Int? = null,
+        @Query("id_usuario") idUsuario: Int? = null
+    ): Response<HistorialResponse>
 }
