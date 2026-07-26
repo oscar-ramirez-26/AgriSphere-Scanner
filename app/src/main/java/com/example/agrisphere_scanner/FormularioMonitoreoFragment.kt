@@ -11,6 +11,8 @@ import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class FormularioMonitoreoFragment : Fragment() {
 
@@ -97,11 +99,71 @@ class FormularioMonitoreoFragment : Fragment() {
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
-        // 5. Acción del botón enviar
+// 5. Acción del botón enviar
         btnEnviarReporte.setOnClickListener {
-            Toast.makeText(requireContext(), "Reporte de monitoreo guardado", Toast.LENGTH_SHORT).show()
-            // Regresa a la pantalla anterior automáticamente
-            parentFragmentManager.popBackStack()
+            val especieSeleccionada = if (spEspecieTipo.selectedItem.toString() == "Otro") {
+                view.findViewById<android.widget.EditText>(R.id.etOtroEspecie)?.text.toString()
+            } else {
+                spEspecieTipo.selectedItem.toString()
+            }
+
+            // Recorrer el contenedor para armar la lista de observables
+            val listaObservables = mutableListOf<ObservableRequest>()
+            for (i in 0 until contenedorObservables.childCount) {
+                val fila = contenedorObservables.getChildAt(i)
+                val spPuntoVisible = fila.findViewById<Spinner>(R.id.spPuntoVisibleItem)
+
+                val etCantidad = fila.findViewById<android.widget.EditText>(R.id.etCantidadItem)
+                val cantidadText = etCantidad?.text?.toString() ?: "1"
+                val cantidad = cantidadText.toIntOrNull() ?: 1
+
+                val puntoSeleccionado = spPuntoVisible.selectedItem.toString()
+                if (puntoSeleccionado != "Seleccionar...") {
+                    listaObservables.add(ObservableRequest(punto_visible = puntoSeleccionado, cantidad = cantidad))
+                }
+            }
+
+            // --- leer token y usuario ---
+            val sharedPref = requireActivity().getSharedPreferences("SesionUsuario", android.content.Context.MODE_PRIVATE)
+            val tokenGuardado = sharedPref.getString("TOKEN_JWT", "") ?: ""
+            val tokenParaApi = "Bearer $tokenGuardado" // Formato obligatorio
+
+            val idUsuarioLogueado = sharedPref.getInt("ID_USUARIO", 1)
+
+            // Armar el objeto final para el backend
+            val peticion = ReporteMonitoreoRequest(
+                id_invernadero = 1,
+                id_usuario = idUsuarioLogueado,
+                zona = spZona.selectedItem.toString(),
+                seccion = "Sección por defecto",
+                tipo_observacion = spTipoObservacion.selectedItem.toString(),
+                especie_tipo = especieSeleccionada ?: "Desconocido",
+                nivel_urgencia = spNivelUrgencia.selectedItem.toString(),
+                notas = "Sin notas",
+                observables = listaObservables
+            )
+
+            // Deshabilitar botón temporalmente para evitar dobles clics
+            btnEnviarReporte.isEnabled = false
+
+            // --- LLAMADA A LA API ---
+            lifecycleScope.launch {
+                try {
+                    // Pasamos el token armado con el Bearer
+                    val response = RetrofitClient.apiService.enviarReporteMonitoreo(tokenParaApi, peticion)
+
+                    if (response.isSuccessful) {
+                        Toast.makeText(requireContext(), "Reporte guardado con éxito", Toast.LENGTH_SHORT).show()
+                        parentFragmentManager.popBackStack()
+                    } else {
+                        Toast.makeText(requireContext(), "Error al guardar: ${response.code()}", Toast.LENGTH_SHORT).show()
+                        btnEnviarReporte.isEnabled = true
+                    }
+                } catch (e: Exception) {
+                    Toast.makeText(requireContext(), "Falla de red: ${e.message}", Toast.LENGTH_SHORT).show()
+                    btnEnviarReporte.isEnabled = true
+                }
+            }
         }
 
         return view

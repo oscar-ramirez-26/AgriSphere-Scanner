@@ -1,15 +1,21 @@
 package com.example.agrisphere_scanner
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import kotlinx.coroutines.launch
 
 class ResumenMonitoreoFragment : Fragment() {
+
+    private lateinit var rvListaMonitoreo: RecyclerView
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -17,35 +23,51 @@ class ResumenMonitoreoFragment : Fragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_resumen_monitoreo, container, false)
 
-        val rvListaMonitoreo = view.findViewById<RecyclerView>(R.id.rvListaMonitoreo)
-
+        rvListaMonitoreo = view.findViewById(R.id.rvListaMonitoreo)
         val fabNuevoReporte = view.findViewById<FloatingActionButton>(R.id.fabNuevoReporte)
 
-        val listaReportes = listOf(
-            RegistroMonitoreoDummy(
-                "Crítico", "Plaga", "Zona Sur, Sección 4",
-                "Detección de Araña Roja en cultivos de tomate. Dispersión rápida.", "09:45 AM"
-            ),
-            RegistroMonitoreoDummy(
-                "Alerta", "Enfermedad", "Zona Este, Pasillo Central",
-                "Signos leves de oídio en hojas bajas. Requiere aplicación preventiva.", "11:20 AM"
-            ),
-            RegistroMonitoreoDummy(
-                "Estable", "Benéficos", "Zona Norte, Bloque A",
-                "Población de mariquitas estable controlando pulgones naturales.", "02:15 PM"
-            )
-        )
-
         rvListaMonitoreo.layoutManager = LinearLayoutManager(requireContext())
-        rvListaMonitoreo.adapter = MonitoreoAdapter(listaReportes)
 
+        // Botón para ir al formulario de nuevo reporte
         fabNuevoReporte.setOnClickListener {
             parentFragmentManager.beginTransaction()
                 .replace(R.id.contenedorFragmentos, FormularioMonitoreoFragment())
-                .addToBackStack(null) // Para poder regresar con el botón "Atrás"
+                .addToBackStack(null)
                 .commit()
         }
 
+        // Llamada a la función que descarga los datos
+        cargarHistorialDesdeApi()
+
         return view
+    }
+
+    private fun cargarHistorialDesdeApi() {
+        lifecycleScope.launch {
+            try {
+                // 1. Lee el token igual que en el formulario
+                val sharedPref = requireActivity().getSharedPreferences("SesionUsuario", Context.MODE_PRIVATE)
+                val tokenGuardado = sharedPref.getString("TOKEN_JWT", "") ?: ""
+                val tokenParaApi = "Bearer $tokenGuardado"
+
+                // 2. Hacer la petición al backend
+                val response = RetrofitClient.apiService.obtenerHistorialMonitoreo(tokenParaApi)
+
+                // 3. Verificar si fue exitosa
+                if (response.isSuccessful && response.body() != null) {
+
+                    // Extraemos la lista real que mandó Python
+                    val reportesReales = response.body()!!.data
+
+                    // Se pasa al adaptador y refresca la lista
+                    rvListaMonitoreo.adapter = MonitoreoAdapter(reportesReales)
+
+                } else {
+                    Toast.makeText(requireContext(), "Error cargando historial: ${response.code()}", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Falla de red: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 }

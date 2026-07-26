@@ -20,7 +20,7 @@ data class RegistroMonitoreoDummy(
 
 // 2. ADAPTADOR
 class MonitoreoAdapter(
-    private val registros: List<RegistroMonitoreoDummy>
+    private val registros: List<ReporteHistorialData>
 ) : RecyclerView.Adapter<MonitoreoAdapter.MonitoreoViewHolder>() {
 
     class MonitoreoViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -41,15 +41,18 @@ class MonitoreoAdapter(
     override fun onBindViewHolder(holder: MonitoreoViewHolder, position: Int) {
         val registro = registros[position]
 
-        // Textos básicos
-        holder.tvUrgencia.text = "● ${registro.urgencia}"
-        holder.tvTipo.text = registro.tipo
-        holder.tvZona.text = registro.zona
-        holder.tvDescripcion.text = registro.descripcion
-        holder.tvHora.text = registro.hora
+        // Textos básicos (ahora apuntando a las variables reales de ReporteHistorialData)
+        holder.tvUrgencia.text = "● ${registro.nivel_urgencia}"
+        holder.tvTipo.text = registro.tipo_observacion
+        holder.tvZona.text = "${registro.zona} - ${registro.seccion}"
+        holder.tvDescripcion.text = registro.notas ?: "Sin notas adicionales"
+
+        // Si fecha_registro viene como String en tu modelo, esto funcionará directo.
+        // Si viene como Date, le agregas .toString() al final.
+        holder.tvHora.text = registro.fecha_registro.toString()
 
         // Colores de la etiqueta de urgencia
-        when (registro.urgencia) {
+        when (registro.nivel_urgencia) {
             "Crítico" -> {
                 holder.tvUrgencia.setTextColor(Color.parseColor("#DC2626")) // Rojo oscuro
                 holder.tvUrgencia.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FEE2E2")) // Rojo claro
@@ -65,7 +68,7 @@ class MonitoreoAdapter(
         }
 
         // Ícono y color del tipo de observación
-        when (registro.tipo) {
+        when (registro.tipo_observacion) {
             "Plaga" -> {
                 holder.ivIconoTipo.setImageResource(R.drawable.baseline_bug_report_24)
                 holder.ivIconoTipo.imageTintList = ColorStateList.valueOf(Color.parseColor("#DC2626"))
