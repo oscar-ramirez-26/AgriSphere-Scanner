@@ -11,8 +11,13 @@ import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class FormularioMonitoreoFragment : Fragment() {
+
+        // Lista global para guardar el catálogo que viene de FastAPI
+    private var catalogoCompleto: List<CatalogoObservable> = emptyList()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -50,26 +55,35 @@ class FormularioMonitoreoFragment : Fragment() {
         val opcionesUrgencia = arrayOf("Seleccionar urgencia...", "Crítico", "Alerta / Warning", "Estable / Normal")
         spNivelUrgencia.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, opcionesUrgencia)
 
-        // Llenar Tipos de Observación
-        val tiposObservacion = arrayOf("Seleccionar tipo...", "Plaga", "Insecto Benéfico", "Enfermedad")
-        spTipoObservacion.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, tiposObservacion)
+        // LLAMADA A LA API PARA LLENAR LOS MENÚS
+        lifecycleScope.launch {
+            try {
+                val sharedPref = requireActivity().getSharedPreferences("SesionUsuario", android.content.Context.MODE_PRIVATE)
+                val tokenGuardado = sharedPref.getString("TOKEN_JWT", "") ?: ""
+                val tokenParaApi = "Bearer $tokenGuardado"
 
-        // 2. Diccionario de listas dependientes
-        val opcionesEspecie = mapOf(
-            "Plaga" to arrayOf("Seleccionar...", "Mosca Blanca", "Trips", "Pulgón", "Araña Roja", "Otro"),
-            "Insecto Benéfico" to arrayOf("Seleccionar...", "Orius spp", "Crisopa", "Catarina", "Phytoseiulus persimilis", "Amblyseius cucumeris", "Amblyseius swirskii", "Encarsia formosa", "Eretmocerus eremicus", "Aphidius spp", "Otro"),
-            "Enfermedad" to arrayOf("Seleccionar...", "Mildiu", "Didymella", "Cenicilla", "Alternaria solani", "Phytophthora insfestans", "Dampig off", "Oidio", "Botrytis", "INSV", "Marchitez manchada", "Otro")
-        )
+                val response = RetrofitClient.apiService.obtenerCatalogosObservables(tokenParaApi)
+                if (response.isSuccessful && response.body() != null) {
+                    catalogoCompleto = response.body()!!
 
-        // 3. Escuchar cambios en "Tipo de Observación"
+                    // Extraemos los tipos únicos (Plaga, Enfermedad, etc.) para el primer menú
+                    val tiposUnicos = catalogoCompleto.map { it.tipo }.distinct().toMutableList()
+                    tiposUnicos.add(0, "Seleccionar tipo...")
+                    spTipoObservacion.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, tiposUnicos)
+                }
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "No se pudo cargar el catálogo", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        // 3. Escuchar cambios en "Tipo de Observación" (NUEVO LISTENER)
         spTipoObservacion.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                val seleccion = tiposObservacion[position]
+                val seleccion = parent?.getItemAtPosition(position).toString()
 
                 if (seleccion != "Seleccionar tipo...") {
-                    // Cargar la sub-lista correspondiente
-                    val listaParaEspecie = opcionesEspecie[seleccion] ?: arrayOf("Seleccionar...")
-                    spEspecieTipo.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, listaParaEspecie)
+                    // Cargar la sub-lista filtrada usando nuestra función
+                    actualizarMenuEspecieTipo(seleccion, spEspecieTipo)
                     spEspecieTipo.isEnabled = true
                 } else {
                     // Deshabilitar y limpiar si no se ha elegido el primer filtro
@@ -97,11 +111,71 @@ class FormularioMonitoreoFragment : Fragment() {
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
-        // 5. Acción del botón enviar
+// 5. Acción del botón enviar
         btnEnviarReporte.setOnClickListener {
-            Toast.makeText(requireContext(), "Reporte de monitoreo guardado", Toast.LENGTH_SHORT).show()
-            // Regresa a la pantalla anterior automáticamente
-            parentFragmentManager.popBackStack()
+            val especieSeleccionada = if (spEspecieTipo.selectedItem.toString() == "Otro") {
+                view.findViewById<android.widget.EditText>(R.id.etOtroEspecie)?.text.toString()
+            } else {
+                spEspecieTipo.selectedItem.toString()
+            }
+
+            // Recorrer el contenedor para armar la lista de observables
+            val listaObservables = mutableListOf<ObservableRequest>()
+            for (i in 0 until contenedorObservables.childCount) {
+                val fila = contenedorObservables.getChildAt(i)
+                val spPuntoVisible = fila.findViewById<Spinner>(R.id.spPuntoVisibleItem)
+
+                val etCantidad = fila.findViewById<android.widget.EditText>(R.id.etCantidadItem)
+                val cantidadText = etCantidad?.text?.toString() ?: "1"
+                val cantidad = cantidadText.toIntOrNull() ?: 1
+
+                val puntoSeleccionado = spPuntoVisible.selectedItem.toString()
+                if (puntoSeleccionado != "Seleccionar...") {
+                    listaObservables.add(ObservableRequest(punto_visible = puntoSeleccionado, cantidad = cantidad))
+                }
+            }
+
+            // --- leer token y usuario ---
+            val sharedPref = requireActivity().getSharedPreferences("SesionUsuario", android.content.Context.MODE_PRIVATE)
+            val tokenGuardado = sharedPref.getString("TOKEN_JWT", "") ?: ""
+            val tokenParaApi = "Bearer $tokenGuardado" // Formato obligatorio
+
+            val idUsuarioLogueado = sharedPref.getInt("ID_USUARIO", 1)
+
+            // Armar el objeto final para el backend
+            val peticion = ReporteMonitoreoRequest(
+                id_invernadero = 1,
+                id_usuario = idUsuarioLogueado,
+                zona = spZona.selectedItem.toString(),
+                seccion = "Sección por defecto",
+                tipo_observacion = spTipoObservacion.selectedItem.toString(),
+                especie_tipo = especieSeleccionada,
+                nivel_infestacion = spNivelUrgencia.selectedItem.toString(),
+                notas = "Sin notas",
+                observables = listaObservables
+            )
+
+            // Deshabilitar botón temporalmente para evitar dobles clics
+            btnEnviarReporte.isEnabled = false
+
+            // --- LLAMADA A LA API ---
+            lifecycleScope.launch {
+                try {
+                    // Pasamos el token armado con el Bearer
+                    val response = RetrofitClient.apiService.enviarReporteMonitoreo(tokenParaApi, peticion)
+
+                    if (response.isSuccessful) {
+                        Toast.makeText(requireContext(), "Reporte guardado con éxito", Toast.LENGTH_SHORT).show()
+                        parentFragmentManager.popBackStack()
+                    } else {
+                        Toast.makeText(requireContext(), "Error al guardar: ${response.code()}", Toast.LENGTH_SHORT).show()
+                        btnEnviarReporte.isEnabled = true
+                    }
+                } catch (e: Exception) {
+                    Toast.makeText(requireContext(), "Falla de red: ${e.message}", Toast.LENGTH_SHORT).show()
+                    btnEnviarReporte.isEnabled = true
+                }
+            }
         }
 
         return view
@@ -126,6 +200,21 @@ class FormularioMonitoreoFragment : Fragment() {
         }
 
         contenedor.addView(vistaFila)
+    }
+
+    private fun actualizarMenuEspecieTipo(tipoSeleccionado: String, spEspecieTipo: Spinner) {
+        // Filtramos por el tipo (Ej. "Plaga")
+        val opcionesFiltradas = catalogoCompleto.filter { it.tipo == tipoSeleccionado }
+
+        // Sacamos solo los nombres
+        val nombresParaElMenu = opcionesFiltradas.map { it.nombre }.toMutableList()
+
+        // Agregamos las opciones por defecto
+        nombresParaElMenu.add(0, "Seleccionar...")
+        nombresParaElMenu.add("Otro") // Para mantener tu lógica del LayoutOtro
+
+        // Llenamos el menú
+        spEspecieTipo.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, nombresParaElMenu)
     }
 
 }

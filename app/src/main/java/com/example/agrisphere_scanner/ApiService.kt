@@ -2,10 +2,11 @@ package com.example.agrisphere_scanner
 
 import retrofit2.Response
 import retrofit2.http.Body
-import retrofit2.http.Header
-import retrofit2.http.POST
 import retrofit2.http.GET
-import retrofit2.http.Query
+import retrofit2.http.Header
+import retrofit2.http.Multipart
+import retrofit2.http.POST
+import retrofit2.http.Part
 
 // ==========================================
 // MODELOS DEL LOGIN
@@ -85,19 +86,65 @@ data class VerificarCodigoResponse(
 )
 
 // ==========================================
-// MODELOS DE MONITOREO
+// MODELOS TEMPORALES (Hasta confirmar backend)
 // ==========================================
-data class ReporteMonitoreoResponse(
-    val id_reporte: Int,
-    val fecha_registro: String,
+data class DashboardResponse(
+    val message: String? = null
+    // TODO: Agregar los campos reales cuando se revise el backend
+)
+
+data class FotosResponse(
+    val status: String,
+    val message: String,
+    val urls: List<String>
+)
+
+// ==========================================
+// MODELOS DE MONITOREO Y REPORTES
+// ==========================================
+data class ObservableRequest(
+    val punto_visible: String,
+    val cantidad: Int
+)
+
+data class ReporteMonitoreoRequest(
     val id_invernadero: Int,
-    val id_usuario: Int
+    val id_usuario: Int,
+    val zona: String,
+    val seccion: String,
+    val tipo_observacion: String,
+    val especie_tipo: String,
+    val nivel_infestacion: String,
+    val notas: String?, // Opcional, puede ir null
+    val observables: List<ObservableRequest>
+)
+
+data class ReporteMonitoreoResponse(
+    val status: String,
+    val message: String,
+    val id_generado: Int
+)
+
+data class ReporteHistorialData(
+    val id_reporte: Int,
+    val id_invernadero: Int,
+    val id_usuario: Int,
+    val zona: String,
+    val seccion: String,
+    val plagas_detectadas: Int,    //
+    val focos_enfermedad: Int,     //
+    val insectos_beneficos: Int,   //
+    val especie_tipo: String,
+    val tipo_observacion: String,
+    val nivel_infestacion: String,
+    val notas: String?,
+    val fecha_registro: String
 )
 
 data class HistorialResponse(
     val status: String,
     val message: String,
-    val data: List<ReporteMonitoreoResponse>
+    val data: List<ReporteHistorialData>
 )
 
 // ==========================================
@@ -140,10 +187,37 @@ interface ApiService {
         @Body request: com.example.agrisphere_scanner.ResetPasswordRequest
     ): Response<com.example.agrisphere_scanner.GenericMessageResponse>
 
+    @GET("api/dashboard/resumen")
+    suspend fun obtenerDashboard(
+        @Header("Authorization") token: String
+    ): Response<DashboardResponse>
+
+    // ENDPOINT PARA EL FORMULARIO
+    @POST("api/monitoreo/reportes")
+    suspend fun enviarReporteMonitoreo(
+        @Header("Authorization") token: String,
+        @Body request: ReporteMonitoreoRequest
+    ): Response<ReporteMonitoreoResponse>
+
+    // ENDPOINT PARA EL HISTORIAL
     @GET("api/monitoreo/reportes/historial")
     suspend fun obtenerHistorialMonitoreo(
-        @Query("fecha") fecha: String? = null,
-        @Query("id_invernadero") idInvernadero: Int? = null,
-        @Query("id_usuario") idUsuario: Int? = null
+        @Header("Authorization") token: String,
+        @retrofit2.http.Query("fecha") fecha: String? = null,
+        @retrofit2.http.Query("id_invernadero") idInvernadero: Int? = null,
+        @retrofit2.http.Query("id_usuario") idUsuario: Int? = null
     ): Response<HistorialResponse>
+
+    @Multipart
+    @POST("api/monitoreo/subir-fotos")
+    suspend fun subirFotosEvidencia(
+        @Header("Authorization") token: String,
+        @Part fotos: List<okhttp3.MultipartBody.Part> // Lista de imágenes
+    ): Response<FotosResponse>
+
+    @GET("api/monitoreo/catalogos/observables")
+    suspend fun obtenerCatalogosObservables(
+        @Header("Authorization") token: String // Solo si tu endpoint requiere token
+    ): Response<List<CatalogoObservable>>
+
 }
