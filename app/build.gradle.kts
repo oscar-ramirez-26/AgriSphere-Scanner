@@ -60,6 +60,13 @@ dependencies {
 
     // Google ML Kit para escanear los códigos QR
     implementation("com.google.mlkit:barcode-scanning:17.2.0")
+
+    // Generación de códigos QR
+    implementation("com.google.zxing:core:3.5.4")
+
+    implementation(
+        "com.google.android.gms:play-services-location:21.4.0"
+    )
 }
 
 

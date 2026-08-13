@@ -63,9 +63,10 @@
                         app:tint="#22C55E"/>
 
                     <TextView
+                        android:id="@+id/tvTotalPersonalHoy"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="12"
+                        android:text="--"
                         android:textSize="28sp"
                         android:textStyle="bold"
                         android:textColor="#151C27"
@@ -74,7 +75,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Activo"
+                        android:text="Personal"
                         android:textSize="12sp"
                         android:textColor="#3D4A3D"/>
                 </LinearLayout>
@@ -105,9 +106,10 @@
                         app:tint="#F59E0B"/>
 
                     <TextView
+                        android:id="@+id/tvRetardosHoy"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="4"
+                        android:text="--"
                         android:textSize="28sp"
                         android:textStyle="bold"
                         android:textColor="#151C27"
@@ -122,7 +124,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Tarjeta de Faltas -->
+            <!-- Sin registro -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -146,9 +148,10 @@
                         app:tint="#EF4444"/>
 
                     <TextView
+                        android:id="@+id/tvSinRegistroHoy"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="2"
+                        android:text="--"
                         android:textSize="28sp"
                         android:textStyle="bold"
                         android:textColor="#151C27"
@@ -157,7 +160,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Faltas"
+                        android:text="Sin registro"
                         android:textSize="12sp"
                         android:textColor="#3D4A3D"/>
                 </LinearLayout>
@@ -193,7 +196,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Registro de Ingreso"
+                        android:text="Personal"
                         android:textSize="18sp"
                         android:textStyle="bold"
                         android:textColor="#151C27"/>
@@ -201,7 +204,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Salida"
+                        android:text="Selecciona un trabajador"
                         android:textSize="12sp"
                         android:textColor="#3D4A3D"
                         android:layout_marginEnd="16dp"/>
@@ -223,7 +226,8 @@
                     android:id="@+id/rvListaAsistencias"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false"
+                    android:nestedScrollingEnabled="true"
+                    android:minHeight="420dp"
                     android:paddingBottom="8dp"/>
 
             </LinearLayout>

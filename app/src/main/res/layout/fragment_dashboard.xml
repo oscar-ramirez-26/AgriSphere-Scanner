@@ -22,6 +22,7 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/tvPerfilUsuario"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Estado de los campos"
@@ -29,7 +30,7 @@
             android:textSize="14sp"
             android:layout_marginBottom="24dp" />
 
-        <!-- Grid de Tarjetas (Bento Style) -->
+        <!-- Grid de Tarjetas -->
         <GridLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -71,9 +72,10 @@
                         android:textColor="#3D4A3D" />
 
                     <TextView
+                        android:id="@+id/tvPlagas"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="1,482"
+                        android:text="--"
                         android:textSize="28sp"
                         android:textStyle="bold"
                         android:textColor="#151C27"
@@ -114,9 +116,10 @@
                         android:textColor="#3D4A3D" />
 
                     <TextView
+                        android:id="@+id/tvBeneficos"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="3,204"
+                        android:text="--"
                         android:textSize="28sp"
                         android:textStyle="bold"
                         android:textColor="#151C27"
@@ -158,9 +161,10 @@
                         android:textColor="#3D4A3D" />
 
                     <TextView
+                        android:id="@+id/tvEnfermedades"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="8"
+                        android:text="--"
                         android:textSize="28sp"
                         android:textStyle="bold"
                         android:textColor="#151C27"
@@ -216,9 +220,10 @@
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tvPersonal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="10/15"
+                        android:text="--"
                         android:textSize="28sp"
                         android:textStyle="bold"
                         android:textColor="#151C27"
@@ -227,7 +232,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Falta personal"
+                        android:text="registrados"
                         android:textSize="12sp"
                         android:textColor="#F59E0B"
                         android:textStyle="bold"/>
@@ -236,7 +241,6 @@
 
         </GridLayout>
 
-        <!-- Botón Gigante para Escanear -->
         <Button
             android:id="@+id/btnEscanearRapido"
             android:layout_width="match_parent"
@@ -246,107 +250,26 @@
             android:layout_marginTop="32dp"
             app:cornerRadius="12dp"/>
 
-        <!-- Sección de Registros Recientes -->
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Últimos Registros de Ingreso"
-            android:textColor="#151C27"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:layout_marginTop="32dp"
-            android:layout_marginBottom="16dp" />
-
-        <!-- Fila de asistencias -->
-        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:background="@drawable/fondo_redondeado_blanco"
-            android:padding="12dp"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
+            android:text="Consulta el personal y sus registros desde la sección Historial."
+            android:textColor="#6B7280"
+            android:textSize="13sp"
+            android:gravity="center"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="20dp" />
 
-            <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:src="@android:drawable/ic_menu_camera"
-                android:background="#E2E8F8"/>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="12dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Carlos Mendoza"
-                    android:textStyle="bold"
-                    android:textColor="#151C27"/>
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Invernadero A-01"
-                    android:textSize="12sp"
-                    android:textColor="#3D4A3D"/>
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="07:55 AM"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textColor="#006E2F"/> <!-- Color Verde Asistencia -->
-        </LinearLayout>
-
-        <!-- Fila de Retardos -->
-        <LinearLayout
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCerrarSesion"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:padding="12dp"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
-
-            <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:src="@android:drawable/ic_menu_camera"
-                android:background="#E2E8F8"/>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="12dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Lucia Rojas"
-                    android:textStyle="bold"
-                    android:textColor="#151C27"/>
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Invernadero B-04"
-                    android:textSize="12sp"
-                    android:textColor="#3D4A3D"/>
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="08:15 AM"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textColor="#F59E0B"/> <!-- Color Naranja Retardo -->
-        </LinearLayout>
-
+            android:layout_height="52dp"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="16dp"
+            android:text="Cerrar sesión"
+            android:textAllCaps="false"
+            android:textColor="#B42318"
+            app:backgroundTint="#FFF1F0"
+            app:cornerRadius="12dp" />
     </LinearLayout>
 </ScrollView>

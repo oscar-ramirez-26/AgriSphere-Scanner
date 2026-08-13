@@ -70,3 +70,98 @@ data class RegistroAsistenciaDummy(
 
         override fun getItemCount() = registros.size
     }
+class EmpleadoAsistenciaAdapter(
+    private val empleados: List<EmpleadoResumen>,
+    private val onItemClick: (EmpleadoResumen) -> Unit
+) : RecyclerView.Adapter<EmpleadoAsistenciaAdapter.EmpleadoViewHolder>() {
+
+    class EmpleadoViewHolder(
+        view: View
+    ) : RecyclerView.ViewHolder(view) {
+
+        val tvInicial: TextView =
+            view.findViewById(
+                R.id.tvInicialEmpleado
+            )
+
+        val tvNombre: TextView =
+            view.findViewById(
+                R.id.tvNombreEmpleadoLista
+            )
+
+        val tvArea: TextView =
+            view.findViewById(
+                R.id.tvAreaEmpleadoLista
+            )
+
+        val tvId: TextView =
+            view.findViewById(
+                R.id.tvIdEmpleadoLista
+            )
+
+        val tvEstado: TextView =
+            view.findViewById(
+                R.id.tvEstadoEmpleadoLista
+            )
+    }
+
+
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int
+    ): EmpleadoViewHolder {
+
+        val view =
+            LayoutInflater.from(parent.context)
+                .inflate(
+                    R.layout.item_empleado_asistencia,
+                    parent,
+                    false
+                )
+
+        return EmpleadoViewHolder(view)
+    }
+
+
+    override fun onBindViewHolder(
+        holder: EmpleadoViewHolder,
+        position: Int
+    ) {
+
+        val empleado =
+            empleados[position]
+
+        holder.tvNombre.text =
+            empleado.nombre_completo
+
+        holder.tvInicial.text =
+            empleado.nombre_completo
+                .trim()
+                .firstOrNull()
+                ?.uppercaseChar()
+                ?.toString()
+                ?: "?"
+
+        holder.tvArea.text =
+            empleado.departamento
+                ?.takeIf { it.isNotBlank() }
+                ?: empleado.rol
+
+        holder.tvId.text =
+            "ID: ${empleado.id_empleado}"
+
+        holder.tvEstado.text =
+            empleado.estatus
+                ?.uppercase()
+                ?: "ACTIVO"
+
+        holder.itemView.setOnClickListener {
+
+            onItemClick(empleado)
+        }
+    }
+
+
+    override fun getItemCount(): Int =
+        empleados.size
+}

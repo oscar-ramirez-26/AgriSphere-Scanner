@@ -51,12 +51,14 @@ class ResumenMonitoreoFragment : Fragment() {
                 val tokenParaApi = "Bearer $tokenGuardado"
 
                 // 2. Hacer la petición al backend
-                val response = RetrofitClient.apiService.obtenerHistorialMonitoreo(tokenParaApi)
+                val response =
+                    RetrofitClient.apiService.obtenerHistorialMonitoreo(
+                        token = tokenParaApi
+                    )
 
                 // 3. Verificar si fue exitosa
                 if (response.isSuccessful && response.body() != null) {
 
-                    // Extraemos la lista real que mandó Python
                     val reportesReales = response.body()!!.data
 
                     // Se pasa al adaptador y refresca la lista

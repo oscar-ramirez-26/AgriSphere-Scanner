@@ -42,8 +42,48 @@ class NuevaPasswordActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            if (pass1.length < 6) {
-                etNuevaPassword.error = "La contraseña debe tener al menos 6 caracteres"
+            if (pass1.length < 8) {
+                Toast.makeText(
+                    this,
+                    "La contraseña debe tener al menos 8 caracteres",
+                    Toast.LENGTH_SHORT
+                ).show()
+                return@setOnClickListener
+            }
+
+            if (!pass1.any { it.isUpperCase() }) {
+                Toast.makeText(
+                    this,
+                    "Debe contener al menos una letra mayúscula",
+                    Toast.LENGTH_SHORT
+                ).show()
+                return@setOnClickListener
+            }
+
+            if (!pass1.any { it.isLowerCase() }) {
+                Toast.makeText(
+                    this,
+                    "Debe contener al menos una letra minúscula",
+                    Toast.LENGTH_SHORT
+                ).show()
+                return@setOnClickListener
+            }
+
+            if (!pass1.any { it.isDigit() }) {
+                Toast.makeText(
+                    this,
+                    "Debe contener al menos un número",
+                    Toast.LENGTH_SHORT
+                ).show()
+                return@setOnClickListener
+            }
+
+            if (!pass1.any { !it.isLetterOrDigit() }) {
+                Toast.makeText(
+                    this,
+                    "Debe contener al menos un símbolo",
+                    Toast.LENGTH_SHORT
+                ).show()
                 return@setOnClickListener
             }
 
@@ -54,7 +94,6 @@ class NuevaPasswordActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 try {
                     val request = ResetPasswordRequest(
-                        correo = correoUsuario,
                         reset_token = resetToken,
                         nueva_password = pass1
                     )

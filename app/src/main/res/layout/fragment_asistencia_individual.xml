@@ -67,6 +67,7 @@
                             android:gravity="center_vertical">
 
                             <TextView
+                                android:id="@+id/tvNombreEmpleadoDetalle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Nombre del empleado"
@@ -75,6 +76,7 @@
                                 android:textColor="#151C27" />
 
                             <TextView
+                                android:id="@+id/tvEstadoEmpleadoDetalle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="ACTIVO"
@@ -89,6 +91,7 @@
                         </LinearLayout>
 
                         <TextView
+                            android:id="@+id/tvInfoEmpleadoDetalle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="ID: XXXX  |  Técnico de Invernadero"
@@ -119,19 +122,20 @@
                         app:iconTint="#006E2F"/>
 
                     <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnRegistrarPermiso"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:layout_marginStart="8dp"
                         android:backgroundTint="#006E2F"
-                        android:text="Programar Turno"
+                        android:text="Registrar permiso"
                         app:icon="@android:drawable/ic_menu_today"
                         app:iconTint="#FFFFFF"/>
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- 2. Grid de estadísticas bento (2x2) -->
+        <!-- 2. Grid de estadísticas -->
         <GridLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -141,7 +145,7 @@
             android:columnOrderPreserved="false"
             android:layout_marginBottom="24dp">
 
-            <!-- Stat 1: Tiempos Extras -->
+            <!-- Horas trabajadas -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -151,16 +155,35 @@
                 app:cardCornerRadius="12dp"
                 app:cardElevation="0dp"
                 app:strokeColor="#E5E7EB"
-                app:strokeWidth="1dp"
-                app:cardBackgroundColor="#FFFFFF">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tiempos Extras" android:textSize="12sp" android:textColor="#3D4A3D"/>
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="09 Horas" android:textSize="18sp" android:textStyle="bold" android:textColor="#151C27" android:layout_marginTop="4dp"/>
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="↗ +12%" android:textSize="12sp" android:textColor="#059669" android:textStyle="bold" android:layout_marginTop="8dp"/>
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Horas trabajadas"
+                        android:textSize="12sp"
+                        android:textColor="#3D4A3D"/>
+
+                    <TextView
+                        android:id="@+id/tvHorasHoy"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="#151C27"
+                        android:layout_marginTop="4dp"/>
+
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Stat 2: Puntualidad -->
+            <!-- Retardo -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -170,16 +193,35 @@
                 app:cardCornerRadius="12dp"
                 app:cardElevation="0dp"
                 app:strokeColor="#E5E7EB"
-                app:strokeWidth="1dp"
-                app:cardBackgroundColor="#FFFFFF">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Puntualidad" android:textSize="12sp" android:textColor="#3D4A3D"/>
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="91%" android:textSize="18sp" android:textStyle="bold" android:textColor="#059669" android:layout_marginTop="4dp"/>
-                    <ProgressBar android:layout_width="match_parent" android:layout_height="6dp" style="?android:attr/progressBarStyleHorizontal" android:progress="91" android:progressTint="#22C55E" android:layout_marginTop="12dp"/>
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Retardo"
+                        android:textSize="12sp"
+                        android:textColor="#3D4A3D"/>
+
+                    <TextView
+                        android:id="@+id/tvRetardoHoy"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="#151C27"
+                        android:layout_marginTop="4dp"/>
+
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Stat 3: Confiabilidad -->
+            <!-- Horas extra -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -189,16 +231,35 @@
                 app:cardCornerRadius="12dp"
                 app:cardElevation="0dp"
                 app:strokeColor="#E5E7EB"
-                app:strokeWidth="1dp"
-                app:cardBackgroundColor="#FFFFFF">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Confiabilidad" android:textSize="12sp" android:textColor="#3D4A3D"/>
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="A+" android:textSize="18sp" android:textStyle="bold" android:textColor="#151C27" android:layout_marginTop="4dp"/>
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="✓ Racha perfecta" android:textSize="12sp" android:textColor="#059669" android:textStyle="bold" android:layout_marginTop="8dp"/>
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Horas extra"
+                        android:textSize="12sp"
+                        android:textColor="#3D4A3D"/>
+
+                    <TextView
+                        android:id="@+id/tvHorasExtraHoy"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="#151C27"
+                        android:layout_marginTop="4dp"/>
+
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Stat 4: Faltas -->
+            <!-- Salida anticipada -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -208,14 +269,34 @@
                 app:cardCornerRadius="12dp"
                 app:cardElevation="0dp"
                 app:strokeColor="#E5E7EB"
-                app:strokeWidth="1dp"
-                app:cardBackgroundColor="#FFFFFF">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Total de Faltas" android:textSize="12sp" android:textColor="#3D4A3D"/>
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1" android:textSize="18sp" android:textStyle="bold" android:textColor="#DC2626" android:layout_marginTop="4dp"/>
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⚠ Sin justificar" android:textSize="12sp" android:textColor="#DC2626" android:textStyle="bold" android:background="#FEE2E2" android:paddingHorizontal="6dp" android:paddingVertical="2dp" android:layout_marginTop="8dp"/>
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Salida anticipada"
+                        android:textSize="12sp"
+                        android:textColor="#3D4A3D"/>
+
+                    <TextView
+                        android:id="@+id/tvSalidaAnticipadaHoy"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="#151C27"
+                        android:layout_marginTop="4dp"/>
+
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
         </GridLayout>
 
         <!-- 3. Registros detallados -->

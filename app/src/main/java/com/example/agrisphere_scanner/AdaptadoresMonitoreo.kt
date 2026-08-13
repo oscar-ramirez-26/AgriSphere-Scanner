@@ -9,86 +9,115 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
-// 1. MODELO DE DATOS
+// ==========================================
+// MODELO DUMMY ANTIGUO
+// ==========================================
 data class RegistroMonitoreoDummy(
-    val urgencia: String,    // "Crítico", "Alerta", "Estable"
-    val tipo: String,        // "Plaga", "Enfermedad", "Benéficos"
+    val urgencia: String,
+    val tipo: String,
     val zona: String,
     val descripcion: String,
     val hora: String
 )
-// 2. CATALOGO DE MENU OBSERVABLE
+
+// ==========================================
+// CATÁLOGO DE OBSERVABLES
+// Lo usa el formulario de monitoreo.
+// ==========================================
 data class CatalogoObservable(
     val id_observable: Int,
     val tipo: String,
     val nombre: String,
     val descripcion: String?
 )
-// 3. ADAPTADOR
+
+// ==========================================
+// ADAPTADOR DEL HISTORIAL DE MONITOREO
+// ==========================================
 class MonitoreoAdapter(
     private val registros: List<ReporteHistorialData>
 ) : RecyclerView.Adapter<MonitoreoAdapter.MonitoreoViewHolder>() {
 
-    class MonitoreoViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val tvUrgencia: TextView = view.findViewById(R.id.tvUrgenciaMonitoreo)
-        val tvTipo: TextView = view.findViewById(R.id.tvTipoObservacion)
-        val tvZona: TextView = view.findViewById(R.id.tvDetalleZona)
-        val tvDescripcion: TextView = view.findViewById(R.id.tvDetalleDescripcion)
-        val tvHora: TextView = view.findViewById(R.id.tvHoraMonitoreo)
-        val ivIconoTipo: ImageView = view.findViewById(R.id.ivIconoTipo)
+    class MonitoreoViewHolder(view: View) :
+        RecyclerView.ViewHolder(view) {
+
+        val tvUrgencia: TextView =
+            view.findViewById(R.id.tvUrgenciaMonitoreo)
+
+        val tvTipo: TextView =
+            view.findViewById(R.id.tvTipoObservacion)
+
+        val tvZona: TextView =
+            view.findViewById(R.id.tvDetalleZona)
+
+        val tvDescripcion: TextView =
+            view.findViewById(R.id.tvDetalleDescripcion)
+
+        val tvHora: TextView =
+            view.findViewById(R.id.tvHoraMonitoreo)
+
+        val ivIconoTipo: ImageView =
+            view.findViewById(R.id.ivIconoTipo)
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MonitoreoViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_registro_monitoreo, parent, false)
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int
+    ): MonitoreoViewHolder {
+
+        val view = LayoutInflater
+            .from(parent.context)
+            .inflate(
+                R.layout.item_registro_monitoreo,
+                parent,
+                false
+            )
+
         return MonitoreoViewHolder(view)
     }
 
-    override fun onBindViewHolder(holder: MonitoreoViewHolder, position: Int) {
+    override fun onBindViewHolder(
+        holder: MonitoreoViewHolder,
+        position: Int
+    ) {
+
         val registro = registros[position]
 
-        // Textos básicos (ahora apuntando a las variables reales de ReporteHistorialData)
-        holder.tvUrgencia.text = "● ${registro.nivel_infestacion}"
-        holder.tvTipo.text = registro.tipo_observacion
-        holder.tvZona.text = "${registro.zona} - ${registro.seccion}"
-        holder.tvDescripcion.text = registro.notas ?: "Sin notas adicionales"
+        holder.tvUrgencia.text =
+            "Reporte #${registro.id_reporte}"
 
-        // Si fecha_registro viene como String en tu modelo, esto funcionará directo.
-        // Si viene como Date, le agregas .toString() al final.
-        holder.tvHora.text = registro.fecha_registro.toString()
+        holder.tvTipo.text =
+            "Usuario ${registro.id_usuario}"
 
-        // Colores de la etiqueta de urgencia
-        when (registro.nivel_infestacion ?: "") {
-            "Crítico" -> {
-                holder.tvUrgencia.setTextColor(Color.parseColor("#DC2626")) // Rojo oscuro
-                holder.tvUrgencia.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FEE2E2")) // Rojo claro
-            }
-            "Alerta" -> {
-                holder.tvUrgencia.setTextColor(Color.parseColor("#F59E0B")) // Naranja/Amarillo
-                holder.tvUrgencia.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FEF3C7")) // Naranja claro
-            }
-            "Estable" -> {
-                holder.tvUrgencia.setTextColor(Color.parseColor("#059669")) // Verde
-                holder.tvUrgencia.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#D1FAE5")) // Verde claro
-            }
-        }
+        holder.tvZona.text =
+            "Invernadero ${registro.id_invernadero}"
 
-        // Ícono y color del tipo de observación
-        when (registro.tipo_observacion ?: "") {
-            "Plaga" -> {
-                holder.ivIconoTipo.setImageResource(R.drawable.baseline_bug_report_24)
-                holder.ivIconoTipo.imageTintList = ColorStateList.valueOf(Color.parseColor("#DC2626"))
-            }
-            "Enfermedad" -> {
-                holder.ivIconoTipo.setImageResource(R.drawable.round_warning_24)
-                holder.ivIconoTipo.imageTintList = ColorStateList.valueOf(Color.parseColor("#F59E0B"))
-            }
-            "Benéficos" -> {
-                holder.ivIconoTipo.setImageResource(R.drawable.round_align_vertical_center_24)
-                holder.ivIconoTipo.imageTintList = ColorStateList.valueOf(Color.parseColor("#059669"))
-            }
-        }
+        holder.tvDescripcion.text =
+            "Registro de monitoreo agrícola"
+
+        holder.tvHora.text =
+            registro.fecha_registro
+
+        holder.tvUrgencia.setTextColor(
+            Color.parseColor("#059669")
+        )
+
+        holder.tvUrgencia.backgroundTintList =
+            ColorStateList.valueOf(
+                Color.parseColor("#D1FAE5")
+            )
+
+        holder.ivIconoTipo.setImageResource(
+            R.drawable.baseline_bug_report_24
+        )
+
+        holder.ivIconoTipo.imageTintList =
+            ColorStateList.valueOf(
+                Color.parseColor("#059669")
+            )
     }
 
-    override fun getItemCount() = registros.size
+    override fun getItemCount(): Int {
+        return registros.size
+    }
 }

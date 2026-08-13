@@ -7,6 +7,8 @@ import retrofit2.http.Header
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
+import retrofit2.http.Path
+import retrofit2.http.Query
 
 // ==========================================
 // MODELOS DEL LOGIN
@@ -52,11 +54,21 @@ data class EmpresaConfigResponse(
 // ==========================================
 // MODELOS DE ASISTENCIA
 // ==========================================
-data class AsistenciaRequest(val worker_id: Int)
+data class AsistenciaRequest(
+    val worker_id: Int
+)
+
+data class AsistenciaData(
+    val worker_id: Int,
+    val event: String,
+    val status: String,
+    val timestamp: String
+)
 
 data class AsistenciaResponse(
     val status: String,
-    val message: String
+    val message: String,
+    val data: AsistenciaData
 )
 
 data class SolicitarCodigoRequest(
@@ -69,12 +81,10 @@ data class VerificarCodigoRequest(
 )
 
 data class ResetPasswordRequest(
-    val correo: String,
     val reset_token: String,
     val nueva_password: String
 )
 
-// Respuesta genérica para cuando el server solo dice "Ok, correo enviado" o "Código correcto"
 data class GenericMessageResponse(
     val message: String,
     val status: String? = null
@@ -85,12 +95,29 @@ data class VerificarCodigoResponse(
     val reset_token: String // Atrapa el token enviado por el backend
 )
 
-// ==========================================
-// MODELOS TEMPORALES (Hasta confirmar backend)
-// ==========================================
+data class InvernaderoResumen(
+    val nombre: String,
+    val cultivo: String?,
+    val estado: String,
+    val ultima_revision: String?,
+    val responsable: String?
+)
+
+data class PlantaRetiradaResumen(
+    val tipo_problema: String,
+    val cantidad: Int
+)
+
 data class DashboardResponse(
-    val message: String? = null
-    // TODO: Agregar los campos reales cuando se revise el backend
+    val status: String,
+    val usuario: String,
+    val fecha_hora_servidor: String,
+    val plagas_detectadas: Int,
+    val insectos_beneficos: Int,
+    val focos_enfermedad: Int,
+    val nivel_alerta: String,
+    val invernaderos: List<InvernaderoResumen>,
+    val plantas_retiradas: List<PlantaRetiradaResumen>
 )
 
 data class FotosResponse(
@@ -112,39 +139,131 @@ data class ReporteMonitoreoRequest(
     val id_usuario: Int,
     val zona: String,
     val seccion: String,
+    val temperatura: Double? = null,
+    val humedad: Double? = null,
     val tipo_observacion: String,
     val especie_tipo: String,
     val nivel_infestacion: String,
-    val notas: String?, // Opcional, puede ir null
+    val notas: String?,
     val observables: List<ObservableRequest>
 )
 
 data class ReporteMonitoreoResponse(
-    val status: String,
-    val message: String,
-    val id_generado: Int
+    val id_reporte: Int,
+    val fecha_registro: String,
+    val id_invernadero: Int,
+    val id_usuario: Int
 )
 
 data class ReporteHistorialData(
     val id_reporte: Int,
+    val fecha_registro: String,
     val id_invernadero: Int,
-    val id_usuario: Int,
-    val zona: String,
-    val seccion: String,
-    val plagas_detectadas: Int,    //
-    val focos_enfermedad: Int,     //
-    val insectos_beneficos: Int,   //
-    val especie_tipo: String,
-    val tipo_observacion: String,
-    val nivel_infestacion: String,
-    val notas: String?,
-    val fecha_registro: String
+    val id_usuario: Int
 )
 
 data class HistorialResponse(
     val status: String,
     val message: String,
     val data: List<ReporteHistorialData>
+)
+
+data class PerfilEmpleadoData(
+    val id_empleado: Int,
+    val nombre_completo: String,
+    val rol: String,
+    val departamento: String?,
+    val nombre_supervisor: String?,
+    val fecha_hora_servidor: String,
+    val qr_string: String
+)
+
+data class PerfilEmpleadoResponse(
+    val status: String,
+    val data: PerfilEmpleadoData
+)
+
+data class EscanerRequest(
+    val qr_string: String
+)
+
+data class EscanerResponse(
+    val status: String,
+    val acceso: Boolean,
+    val mensaje: String,
+    val nombre: String? = null,
+    val puesto: String? = null
+)
+
+data class ZonaAsignada(
+    val invernadero_id: Int,
+    val nombre: String,
+    val cultivo: String? = null,
+    val estado: String
+)
+
+data class AsignacionesResponse(
+    val status: String,
+    val usuario_id: Int,
+    val nombre: String,
+    val asignaciones: List<ZonaAsignada>
+)
+
+data class ReporteAsistenciaRow(
+    val fecha: String,
+    val worker_id: Int,
+    val minutos_retardo: Int,
+    val minutos_salida_anticipada: Int,
+    val horas_totales: Double,
+    val horas_ordinarias: Double,
+    val horas_extra: Double
+)
+
+data class ReporteAsistenciaResponse(
+    val status: String,
+    val data: List<ReporteAsistenciaRow>
+)
+
+data class PermisoRequest(
+    val worker_id: Int,
+    val fecha_permiso: String,
+    val motivo: String
+)
+
+data class PermisoResponse(
+    val status: String,
+    val message: String
+)
+
+// ==========================================
+// MODELOS DEL QR DEL TRABAJADOR
+// ==========================================
+
+data class QrUsuarioData(
+    val qr_string_data: String,
+    val expires_in_seconds: Int
+)
+
+data class QrUsuarioResponse(
+    val status: String,
+    val data: QrUsuarioData
+)
+
+// ==========================================
+// MODELOS DE LISTA DE EMPLEADOS
+// ==========================================
+
+data class EmpleadoResumen(
+    val id_empleado: Int,
+    val nombre_completo: String,
+    val rol: String,
+    val departamento: String?,
+    val estatus: String?
+)
+
+data class ListaEmpleadosResponse(
+    val status: String,
+    val data: List<EmpleadoResumen>
 )
 
 // ==========================================
@@ -168,8 +287,14 @@ interface ApiService {
     // 3. ENDPOINT DE ASISTENCIA
     @POST("api/auth/asistencia/registrar")
     suspend fun registrarAsistencia(
+        @Header("Authorization") token: String,
         @Body request: AsistenciaRequest
     ): Response<AsistenciaResponse>
+
+    @GET("api/auth/empleados/me")
+    suspend fun obtenerPerfilEmpleado(
+        @Header("Authorization") token: String
+    ): Response<PerfilEmpleadoResponse>
 
     // 4. ENDPOINTS DE RECUPERACIÓN (INV-22)
     @POST("api/auth/recuperar-password")
@@ -187,12 +312,46 @@ interface ApiService {
         @Body request: com.example.agrisphere_scanner.ResetPasswordRequest
     ): Response<com.example.agrisphere_scanner.GenericMessageResponse>
 
+    @POST("api/auth/permisos")
+    suspend fun registrarPermiso(
+        @Header("Authorization") token: String,
+        @Body request: PermisoRequest
+    ): Response<PermisoResponse>
+
     @GET("api/dashboard/resumen")
     suspend fun obtenerDashboard(
         @Header("Authorization") token: String
     ): Response<DashboardResponse>
 
+    @POST("api/escaner/validar")
+    suspend fun validarQr(
+        @Header("Authorization") token: String,
+        @Body request: EscanerRequest
+    ): Response<EscanerResponse>
+
+    @GET("api/escaner/api/usuarios/{usuario_id}/asignaciones")
+    suspend fun obtenerAsignaciones(
+        @Header("Authorization") token: String,
+        @Path("usuario_id") usuarioId: Int
+    ): Response<AsignacionesResponse>
+
+    @GET("api/auth/asistencia/reporte")
+    suspend fun obtenerReporteAsistencia(
+        @Header("Authorization") token: String,
+        @retrofit2.http.Query("fecha_inicio") fechaInicio: String,
+        @retrofit2.http.Query("fecha_fin") fechaFin: String,
+        @retrofit2.http.Query("worker_id") workerId: Int? = null
+    ): Response<ReporteAsistenciaResponse>
+
+    @GET("api/auth/usuarios/me/qr")
+    suspend fun obtenerMiQr(
+        @Header("Authorization") token: String,
+        @retrofit2.http.Query("latitud") latitud: Double,
+        @retrofit2.http.Query("longitud") longitud: Double
+    ): Response<QrUsuarioResponse>
+
     // ENDPOINT PARA EL FORMULARIO
+
     @POST("api/monitoreo/reportes")
     suspend fun enviarReporteMonitoreo(
         @Header("Authorization") token: String,
@@ -200,6 +359,7 @@ interface ApiService {
     ): Response<ReporteMonitoreoResponse>
 
     // ENDPOINT PARA EL HISTORIAL
+
     @GET("api/monitoreo/reportes/historial")
     suspend fun obtenerHistorialMonitoreo(
         @Header("Authorization") token: String,
@@ -208,11 +368,17 @@ interface ApiService {
         @retrofit2.http.Query("id_usuario") idUsuario: Int? = null
     ): Response<HistorialResponse>
 
+    @GET("api/auth/empleados")
+    suspend fun obtenerEmpleados(
+        @Header("Authorization") token: String
+    ): Response<ListaEmpleadosResponse>
+
     @Multipart
     @POST("api/monitoreo/subir-fotos")
     suspend fun subirFotosEvidencia(
         @Header("Authorization") token: String,
-        @Part fotos: List<okhttp3.MultipartBody.Part> // Lista de imágenes
+        @Part("id_reporte") idReporte: okhttp3.RequestBody,
+        @Part fotos: List<okhttp3.MultipartBody.Part>
     ): Response<FotosResponse>
 
     @GET("api/monitoreo/catalogos/observables")

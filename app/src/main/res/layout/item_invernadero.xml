@@ -1,65 +1,84 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+
+<com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:layout_marginBottom="24dp">
+    android:layout_marginBottom="14dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeColor="#E5E7EB"
+    app:strokeWidth="1dp"
+    app:cardBackgroundColor="#FFFFFF">
 
-    <!-- Encabezado del Invernadero -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingBottom="12dp">
+        android:orientation="vertical"
+        android:padding="18dp">
 
-
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@drawable/round_align_vertical_center_24"
-            app:tint="#006E2F"/>
-
-        <TextView
-            android:id="@+id/tvTituloInvernadero"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:text="Invernadero 01"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="#151C27" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-        <!-- Etiqueta de asignados -->
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/round_align_vertical_center_24"
+                app:tint="#006E2F"/>
+
+            <TextView
+                android:id="@+id/tvTituloInvernadero"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="10dp"
+                android:text="Invernadero"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#151C27"/>
+
+            <TextView
+                android:id="@+id/tvEstadoInvernadero"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ACTIVO"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:textColor="#006E2F"/>
+
+        </LinearLayout>
+
         <TextView
-            android:id="@+id/tvAsignados"
+            android:id="@+id/tvCultivoInvernadero"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="2 Asignados"
-            android:textSize="12sp"
+            android:text="Cultivo"
             android:textColor="#3D4A3D"
-            android:background="@drawable/fondo_redondeado_blanco"
-            android:backgroundTint="#E2E8F8"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="4dp"/>
+            android:textSize="14sp"
+            android:layout_marginTop="14dp"/>
+
+        <TextView
+            android:id="@+id/tvResponsableInvernadero"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Responsable"
+            android:textColor="#3D4A3D"
+            android:textSize="14sp"
+            android:layout_marginTop="5dp"/>
+
+        <TextView
+            android:id="@+id/tvRevisionInvernadero"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Última revisión"
+            android:textColor="#6B7280"
+            android:textSize="12sp"
+            android:layout_marginTop="8dp"/>
+
     </LinearLayout>
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#E5E7EB"
-        android:layout_marginBottom="16dp"/>
-
-    <!-- Lista Horizontal de Trabajadores -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvTrabajadores"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:clipToPadding="false"
-        android:paddingEnd="16dp"/>
-
-</LinearLayout>
+</com.google.android.material.card.MaterialCardView>

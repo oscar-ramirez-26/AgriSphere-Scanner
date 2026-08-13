@@ -108,9 +108,47 @@
 
                 <!-- 4. Evidencia -->
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Notas" android:textSize="12sp" android:textColor="#006E2F" android:textStyle="bold"/>
-                <EditText android:id="@+id/etNotas" android:layout_width="match_parent" android:layout_height="100dp" android:gravity="top|start" android:inputType="textMultiLine" android:hint="Describa los hallazgos observados..." android:background="@drawable/fondo_redondeado_blanco" android:backgroundTint="#F9F9FF" android:padding="12dp" android:textSize="14sp" android:layout_marginBottom="24dp"/>
 
-                <!-- 5. Botones de acción -->
+                <EditText android:id="@+id/etNotas" android:layout_width="match_parent" android:layout_height="100dp" android:gravity="top|start" android:inputType="textMultiLine" android:hint="Describa los hallazgos observados..." android:background="@drawable/fondo_redondeado_blanco" android:backgroundTint="#F9F9FF" android:padding="12dp" android:textSize="14sp" android:layout_marginBottom="24dp"/>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#E5E7EB"
+                    android:layout_marginBottom="16dp"/>
+
+                <!-- 5. Evidencia fotográfica -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Evidencia fotográfica"
+                    android:textSize="12sp"
+                    android:textColor="#006E2F"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:id="@+id/tvFotosSeleccionadas"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="No se han seleccionado fotografías"
+                    android:textSize="13sp"
+                    android:textColor="#6B7280"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="8dp"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSeleccionarFotos"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="SELECCIONAR FOTOGRAFÍAS"
+                    android:textColor="#006E2F"
+                    app:strokeColor="#006E2F"
+                    app:icon="@android:drawable/ic_menu_gallery"
+                    app:iconTint="#006E2F"
+                    app:cornerRadius="12dp"
+                    android:layout_marginBottom="24dp"/>
+
+                <!-- 6. Botones de acción -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnEnviarReporte"
                     android:layout_width="match_parent"

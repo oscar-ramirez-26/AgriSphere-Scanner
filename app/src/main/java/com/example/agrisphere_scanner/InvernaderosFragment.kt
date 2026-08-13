@@ -1,45 +1,117 @@
 package com.example.agrisphere_scanner
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.launch
 
 class InvernaderosFragment : Fragment() {
 
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
+        inflater: LayoutInflater,
+        container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        // Diseño base
-        val view = inflater.inflate(R.layout.fragment_invernaderos, container, false)
+    ): View {
 
-        val rvInvernaderos = view.findViewById<RecyclerView>(R.id.rvInvernaderos)
-
-        // Datos estáticos
-        val listaInvernaderos = listOf(
-            InvernaderoDummy(
-                nombre = "Invernadero 01",
-                trabajadores = listOf(
-                    TrabajadorDummy("Carlos M.", "Zona 1", "3 Plagas detectadas", "Foco: Sección Norte", "Alta (98%)"),
-                    TrabajadorDummy("Ana P.", "Zona 2", "Sin enfermedades", "Revisión completa", "Alta (99%)")
-                )
-            ),
-            InvernaderoDummy(
-                nombre = "Invernadero 02",
-                trabajadores = listOf(
-                    TrabajadorDummy("Juan P.", "Zona 1", "Sin novedades", "Todo en orden", "Alta (95%)"),
-                    TrabajadorDummy("Rosa M.", "Zona 2", "Sin novedades", "Todo en orden", "Media (92%)")
-                )
+        val view =
+            inflater.inflate(
+                R.layout.fragment_invernaderos,
+                container,
+                false
             )
-        )
 
-        // Pasa datos a la lista vertical
-        rvInvernaderos.layoutManager = LinearLayoutManager(requireContext())
-        rvInvernaderos.adapter = InvernaderoAdapter(listaInvernaderos)
+        val rvInvernaderos =
+            view.findViewById<RecyclerView>(
+                R.id.rvInvernaderos
+            )
+
+        rvInvernaderos.layoutManager =
+            LinearLayoutManager(
+                requireContext()
+            )
+
+        val preferences =
+            requireContext()
+                .getSharedPreferences(
+                    "SesionUsuario",
+                    Context.MODE_PRIVATE
+                )
+
+        val token =
+            preferences.getString(
+                "TOKEN_JWT",
+                null
+            )
+
+        if (token.isNullOrBlank()) {
+
+            Toast.makeText(
+                requireContext(),
+                "No se encontró una sesión válida",
+                Toast.LENGTH_SHORT
+            ).show()
+
+            return view
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+
+            try {
+
+                val response =
+                    RetrofitClient.apiService
+                        .obtenerDashboard(
+                            "Bearer $token"
+                        )
+
+                if (
+                    response.isSuccessful &&
+                    response.body() != null
+                ) {
+
+                    val invernaderos =
+                        response.body()!!
+                            .invernaderos
+
+                    rvInvernaderos.adapter =
+                        InvernaderoAdapter(
+                            invernaderos
+                        )
+
+                    if (invernaderos.isEmpty()) {
+
+                        Toast.makeText(
+                            requireContext(),
+                            "No hay invernaderos disponibles",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+
+                } else {
+
+                    Toast.makeText(
+                        requireContext(),
+                        "No fue posible cargar los invernaderos",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+
+            } catch (e: Exception) {
+
+                Toast.makeText(
+                    requireContext(),
+                    "Error de conexión: ${e.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
 
         return view
     }

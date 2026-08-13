@@ -25,8 +25,6 @@ class ScannerActivity : AppCompatActivity() {
     private lateinit var cameraExecutor: ExecutorService
     private lateinit var viewFinder: PreviewView
     private var isScanning = true
-
-    // 1. EL CADENERO DE PERMISOS
     private val requestPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
             if (isGranted) {
@@ -35,15 +33,63 @@ class ScannerActivity : AppCompatActivity() {
                 Toast.makeText(this, "¡Necesitamos la cámara para leer los QRs!", Toast.LENGTH_LONG).show()
             }
         }
+    private lateinit var tokenSesion: String
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_scanner)
 
+        val sharedPreferences =
+            getSharedPreferences(
+                "SesionUsuario",
+                MODE_PRIVATE
+            )
+
+        val rolUsuario =
+            sharedPreferences.getString(
+                "ROL_USUARIO",
+                ""
+            ) ?: ""
+
+        val token =
+            sharedPreferences.getString(
+                "TOKEN_JWT",
+                null
+            )
+
+        if (
+            rolUsuario != "OFICINA" &&
+            rolUsuario != "JEFE_AREA"
+        ) {
+
+            Toast.makeText(
+                this,
+                "No tienes permiso para escanear trabajadores",
+                Toast.LENGTH_LONG
+            ).show()
+
+            finish()
+            return
+        }
+
+        if (token.isNullOrBlank()) {
+
+            Toast.makeText(
+                this,
+                "No se encontró una sesión válida",
+                Toast.LENGTH_LONG
+            ).show()
+
+            finish()
+            return
+        }
+
+        tokenSesion = token
+
         viewFinder = findViewById(R.id.viewFinder)
         cameraExecutor = Executors.newSingleThreadExecutor()
 
-        // 2. Revisa si ya tiene permiso, si no, lo solicita
+        // Revisa si ya tiene permiso, si no, lo solicita
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             startCamera()
         } else {
@@ -51,7 +97,7 @@ class ScannerActivity : AppCompatActivity() {
         }
     }
 
-    // 3. Se enciende la cámara y la muestra en pantalla
+    // Se enciende la cámara y la muestra en pantalla
     private fun startCamera() {
         val cameraProviderFuture = ProcessCameraProvider.getInstance(this)
 
@@ -89,69 +135,268 @@ class ScannerActivity : AppCompatActivity() {
         }, ContextCompat.getMainExecutor(this))
     }
 
-    // 4. La IA de MLKit busca el QR
     @androidx.annotation.OptIn(androidx.camera.core.ExperimentalGetImage::class)
     private fun processImageProxy(imageProxy: ImageProxy) {
+
         val mediaImage = imageProxy.image
+
         if (mediaImage != null && isScanning) {
-            val image = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
+
+            val image = InputImage.fromMediaImage(
+                mediaImage,
+                imageProxy.imageInfo.rotationDegrees
+            )
+
             val scanner = BarcodeScanning.getClient()
 
             scanner.process(image)
                 .addOnSuccessListener { barcodes ->
+
                     for (barcode in barcodes) {
+
                         val valorDelQR = barcode.rawValue
 
                         if (valorDelQR != null && isScanning) {
-                            // Se pausa el escáner tras encontrar el QR para no saturar
+
+                            // Evitar múltiples peticiones del mismo escaneo
                             isScanning = false
 
-                            // Convertimos el texto del QR a número (worker_id)
-                            val workerId = valorDelQR.toIntOrNull()
+                            lifecycleScope.launch(Dispatchers.IO) {
 
-                            if (workerId != null) {
-                                // Hacemos el disparo a FastAPI en segundo plano
-                                lifecycleScope.launch(Dispatchers.IO) {
-                                    try {
-                                        val request = AsistenciaRequest(worker_id = workerId)
-                                        val response = RetrofitClient.apiService.registrarAsistencia(request)
+                                try {
+
+                                    // =====================================
+                                    // 04 - VALIDAR QR
+                                    // =====================================
+                                    val requestQr =
+                                        EscanerRequest(
+                                            qr_string = valorDelQR
+                                        )
+
+                                    val responseQr =
+                                        RetrofitClient.apiService
+                                            .validarQr(
+                                                token = "Bearer $tokenSesion",
+                                                request = requestQr
+                                            )
+
+                                    if (!responseQr.isSuccessful) {
+
+                                        val error =
+                                            responseQr.errorBody()?.string()
 
                                         withContext(Dispatchers.Main) {
-                                            if (response.isSuccessful) {
-                                                // Si la respuesta del servidor es exitosa
-                                                val mensajeServer = response.body()?.message ?: "Guardado"
-                                                Toast.makeText(this@ScannerActivity, "$mensajeServer", Toast.LENGTH_LONG).show()
+
+                                            Toast.makeText(
+                                                this@ScannerActivity,
+                                                "Error ${responseQr.code()}: $error",
+                                                Toast.LENGTH_LONG
+                                            ).show()
+
+                                            reactivarEscaner()
+                                        }
+
+                                        return@launch
+                                    }
+
+                                    val resultado =
+                                        responseQr.body()
+
+                                    if (resultado == null) {
+
+                                        withContext(Dispatchers.Main) {
+
+                                            Toast.makeText(
+                                                this@ScannerActivity,
+                                                "Respuesta inválida del servidor",
+                                                Toast.LENGTH_LONG
+                                            ).show()
+
+                                            reactivarEscaner()
+                                        }
+
+                                        return@launch
+                                    }
+
+                                    // =====================================
+                                    // QR DENEGADO
+                                    // =====================================
+                                    if (!resultado.acceso) {
+
+                                        withContext(Dispatchers.Main) {
+
+                                            Toast.makeText(
+                                                this@ScannerActivity,
+                                                "Acceso denegado\n${resultado.mensaje}",
+                                                Toast.LENGTH_LONG
+                                            ).show()
+
+                                            reactivarEscaner()
+                                        }
+
+                                        return@launch
+                                    }
+
+                                    val nombre =
+                                        resultado.nombre ?: "Trabajador"
+
+                                    // El QR tiene formato:
+                                    // usr_2:timestamp_...:sig_...
+                                    val usuarioId =
+                                        valorDelQR
+                                            .substringAfter("usr_")
+                                            .substringBefore(":")
+                                            .toIntOrNull()
+
+                                    if (usuarioId == null) {
+
+                                        withContext(Dispatchers.Main) {
+
+                                            Toast.makeText(
+                                                this@ScannerActivity,
+                                                "QR válido, pero no se pudo obtener el ID del usuario",
+                                                Toast.LENGTH_LONG
+                                            ).show()
+
+                                            reactivarEscaner()
+                                        }
+
+                                        return@launch
+                                    }
+
+                                    // =====================================
+                                    // 16 - REGISTRAR ASISTENCIA
+                                    // =====================================
+                                    val requestAsistencia =
+                                        AsistenciaRequest(
+                                            worker_id = usuarioId
+                                        )
+
+                                    val responseAsistencia =
+                                        RetrofitClient.apiService
+                                            .registrarAsistencia(
+                                                token = "Bearer $tokenSesion",
+                                                request = requestAsistencia
+                                            )
+
+                                    val estadoAsistencia =
+                                        if (
+                                            responseAsistencia.isSuccessful &&
+                                            responseAsistencia.body() != null
+                                        ) {
+                                            responseAsistencia.body()!!.data.status
+                                        } else {
+                                            "No registrado"
+                                        }
+
+                                    // =====================================
+                                    // 05 - CONSULTAR ASIGNACIONES
+                                    // =====================================
+                                    val responseAsignaciones =
+                                        RetrofitClient.apiService
+                                            .obtenerAsignaciones(
+                                                token = "Bearer $tokenSesion",
+                                                usuarioId = usuarioId
+                                            )
+
+                                    val zonas =
+                                        if (
+                                            responseAsignaciones.isSuccessful &&
+                                            responseAsignaciones.body() != null
+                                        ) {
+
+                                            val datosAsignaciones =
+                                                responseAsignaciones.body()!!
+
+                                            if (
+                                                datosAsignaciones
+                                                    .asignaciones
+                                                    .isNotEmpty()
+                                            ) {
+
+                                                datosAsignaciones
+                                                    .asignaciones
+                                                    .joinToString(
+                                                        separator = "\n"
+                                                    ) { zona ->
+
+                                                        "• ${zona.nombre}"
+                                                    }
+
                                             } else {
-                                                // Si el servidor marca error
-                                                Toast.makeText(this@ScannerActivity, "No se pudo guardar", Toast.LENGTH_LONG).show()
+
+                                                "Sin asignaciones"
                                             }
-                                            // Se reactiva la cámara tras 3 segundos
-                                            viewFinder.postDelayed({ isScanning = true }, 3000)
+
+                                        } else {
+
+                                            "No se pudieron consultar las asignaciones"
                                         }
-                                    } catch (e: Exception) {
-                                        withContext(Dispatchers.Main) {
-                                            Toast.makeText(this@ScannerActivity, "Sin conexión al servidor", Toast.LENGTH_SHORT).show()
-                                            viewFinder.postDelayed({ isScanning = true }, 3000)
-                                        }
+
+                                    // =====================================
+                                    // MOSTRAR RESULTADO COMPLETO
+                                    // =====================================
+                                    withContext(Dispatchers.Main) {
+
+                                        Toast.makeText(
+                                            this@ScannerActivity,
+                                            "Acceso permitido · $nombre\n$estadoAsistencia",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+
+                                        reactivarEscaner()
+                                    }
+
+                                } catch (e: Exception) {
+
+                                    Log.e(
+                                        "API_AGRISPHERE",
+                                        "Error durante escaneo: ${e.message}",
+                                        e
+                                    )
+
+                                    withContext(Dispatchers.Main) {
+
+                                        Toast.makeText(
+                                            this@ScannerActivity,
+                                            "Error de red: ${e.message}",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+
+                                        reactivarEscaner()
                                     }
                                 }
-                            } else {
-                                // Si el QR no contiene un id válido
-                                Toast.makeText(this@ScannerActivity, "QR Inválido", Toast.LENGTH_SHORT).show()
-                                viewFinder.postDelayed({ isScanning = true }, 2000)
                             }
                         }
                     }
                 }
-                .addOnFailureListener {
-                    // Si no lee nada, ignora y continúa
+                .addOnFailureListener { error ->
+
+                    Log.e(
+                        "Scanner",
+                        "Error leyendo QR",
+                        error
+                    )
                 }
                 .addOnCompleteListener {
+
                     imageProxy.close()
                 }
+
         } else {
+
             imageProxy.close()
         }
+    }
+
+    private fun reactivarEscaner() {
+
+        viewFinder.postDelayed(
+            {
+                isScanning = true
+            },
+            3000
+        )
     }
 
     override fun onDestroy() {
