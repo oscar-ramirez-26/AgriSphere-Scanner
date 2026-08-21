@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class ResumenMonitoreoFragment : Fragment() {
@@ -43,7 +44,7 @@ class ResumenMonitoreoFragment : Fragment() {
     }
 
     private fun cargarHistorialDesdeApi() {
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             try {
                 // 1. Lee el token igual que en el formulario
                 val sharedPref = requireActivity().getSharedPreferences("SesionUsuario", Context.MODE_PRIVATE)
@@ -62,12 +63,26 @@ class ResumenMonitoreoFragment : Fragment() {
                     val reportesReales = response.body()!!.data
 
                     // Se pasa al adaptador y refresca la lista
-                    rvListaMonitoreo.adapter = MonitoreoAdapter(reportesReales)
+                    rvListaMonitoreo.adapter =
+                        MonitoreoAdapter(reportesReales) { reporte ->
+
+                            parentFragmentManager
+                                .beginTransaction()
+                                .replace(
+                                    R.id.contenedorFragmentos,
+                                    DetalleMonitoreoFragment.newInstance(
+                                        reporte.id_reporte
+                                    )
+                                )
+                                .addToBackStack(null)
+                                .commit()
+                        }
 
                 } else {
                     Toast.makeText(requireContext(), "Error cargando historial: ${response.code()}", Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 Toast.makeText(requireContext(), "Falla de red: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }

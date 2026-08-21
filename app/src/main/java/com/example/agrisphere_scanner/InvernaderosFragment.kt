@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class InvernaderosFragment : Fragment() {
@@ -104,6 +105,8 @@ class InvernaderosFragment : Fragment() {
                 }
 
             } catch (e: Exception) {
+
+                if (e is CancellationException) throw e
 
                 Toast.makeText(
                     requireContext(),

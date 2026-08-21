@@ -3,90 +3,72 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:padding="16dp"
-    android:gravity="center_vertical"
     android:background="?android:attr/selectableItemBackground"
     android:layout_marginBottom="2dp">
 
     <!-- Etiqueta de urgencia -->
-    <TextView
-        android:id="@+id/tvUrgenciaMonitoreo"
-        android:layout_width="80dp"
-        android:layout_height="wrap_content"
-        android:background="@drawable/fondo_etiqueta_estado"
-        android:backgroundTint="#FEE2E2"
-        android:textColor="#DC2626"
-        android:text="● Crítico"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        android:paddingHorizontal="8dp"
-        android:paddingVertical="4dp"
-        android:gravity="center"/>
-
-    <!-- Tipo de observación -->
     <LinearLayout
-        android:layout_width="100dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginStart="12dp">
-
-        <ImageView
-            android:id="@+id/ivIconoTipo"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:src="@drawable/baseline_bug_report_24"
-            app:tint="#DC2626"/>
+        android:gravity="center_vertical">
 
         <TextView
-            android:id="@+id/tvTipoObservacion"
+            android:id="@+id/tvUrgenciaMonitoreo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Plaga"
-            android:textSize="14sp"
+            android:background="@drawable/fondo_etiqueta_estado"
+            android:backgroundTint="#E5E7EB"
+            android:textColor="#4B5563"
+            android:text="Reporte #"
+            android:textSize="12sp"
             android:textStyle="bold"
-            android:textColor="#151C27"
-            android:layout_marginStart="4dp"/>
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="5dp"
+            android:gravity="center"/>
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1"/>
+
+        <!-- Hora -->
+        <TextView
+            android:id="@+id/tvHoraMonitoreo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="2026-08-18"
+            android:textColor="#6B7280"
+            android:textSize="11sp"
+            android:layout_marginStart="8dp"/>
+
     </LinearLayout>
+
+    <!-- Tipo de observación -->
+    <TextView
+        android:id="@+id/tvTipoObservacion"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Nombre del usuario"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:textColor="#151C27"
+        android:layout_marginTop="10dp"
+        android:maxLines="1"
+        android:ellipsize="end"/>
 
     <!-- Zona y descripción -->
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:layout_marginStart="12dp">
-
-        <TextView
-            android:id="@+id/tvDetalleZona"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Zona Sur, Sección 4"
-            android:textColor="#151C27"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvDetalleDescripcion"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Detección de Araña Roja en cultivos."
-            android:textColor="#3D4A3D"
-            android:textSize="12sp"
-            android:maxLines="2"
-            android:ellipsize="end"
-            android:layout_marginTop="2dp"/>
-    </LinearLayout>
-
-    <!-- Hora -->
     <TextView
-        android:id="@+id/tvHoraMonitoreo"
-        android:layout_width="wrap_content"
+        android:id="@+id/tvDetalleZona"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="09:45 AM"
+        android:text="Invernadero 2"
         android:textColor="#3D4A3D"
-        android:textSize="12sp"
-        android:layout_marginStart="8dp"/>
+        android:textSize="13sp"
+        android:layout_marginTop="3dp"
+        android:maxLines="1"
+        android:ellipsize="end"/>
 
 </LinearLayout>

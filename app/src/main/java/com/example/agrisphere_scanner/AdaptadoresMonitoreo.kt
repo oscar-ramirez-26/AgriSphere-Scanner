@@ -5,59 +5,38 @@ import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.TextView
+import androidx.fragment.app.FragmentActivity
 import androidx.recyclerview.widget.RecyclerView
 
-// ==========================================
-// MODELO DUMMY ANTIGUO
-// ==========================================
-data class RegistroMonitoreoDummy(
-    val urgencia: String,
-    val tipo: String,
-    val zona: String,
-    val descripcion: String,
-    val hora: String
-)
-
-// ==========================================
-// CATÁLOGO DE OBSERVABLES
-// Lo usa el formulario de monitoreo.
-// ==========================================
-data class CatalogoObservable(
-    val id_observable: Int,
-    val tipo: String,
-    val nombre: String,
-    val descripcion: String?
-)
-
-// ==========================================
-// ADAPTADOR DEL HISTORIAL DE MONITOREO
-// ==========================================
 class MonitoreoAdapter(
-    private val registros: List<ReporteHistorialData>
+    private val listaReportes: List<ReporteHistorialData>,
+    private val onItemClick: ((ReporteHistorialData) -> Unit)? = null
 ) : RecyclerView.Adapter<MonitoreoAdapter.MonitoreoViewHolder>() {
 
-    class MonitoreoViewHolder(view: View) :
-        RecyclerView.ViewHolder(view) {
+    class MonitoreoViewHolder(
+        itemView: View
+    ) : RecyclerView.ViewHolder(itemView) {
 
-        val tvUrgencia: TextView =
-            view.findViewById(R.id.tvUrgenciaMonitoreo)
+        val tvUrgenciaMonitoreo: TextView =
+            itemView.findViewById(
+                R.id.tvUrgenciaMonitoreo
+            )
 
-        val tvTipo: TextView =
-            view.findViewById(R.id.tvTipoObservacion)
+        val tvTipoObservacion: TextView =
+            itemView.findViewById(
+                R.id.tvTipoObservacion
+            )
 
-        val tvZona: TextView =
-            view.findViewById(R.id.tvDetalleZona)
+        val tvDetalleZona: TextView =
+            itemView.findViewById(
+                R.id.tvDetalleZona
+            )
 
-        val tvDescripcion: TextView =
-            view.findViewById(R.id.tvDetalleDescripcion)
-
-        val tvHora: TextView =
-            view.findViewById(R.id.tvHoraMonitoreo)
-
-        val ivIconoTipo: ImageView =
-            view.findViewById(R.id.ivIconoTipo)
+        val tvHoraMonitoreo: TextView =
+            itemView.findViewById(
+                R.id.tvHoraMonitoreo
+            )
     }
 
     override fun onCreateViewHolder(
@@ -65,13 +44,14 @@ class MonitoreoAdapter(
         viewType: Int
     ): MonitoreoViewHolder {
 
-        val view = LayoutInflater
-            .from(parent.context)
-            .inflate(
-                R.layout.item_registro_monitoreo,
-                parent,
-                false
-            )
+        val view =
+            LayoutInflater
+                .from(parent.context)
+                .inflate(
+                    R.layout.item_registro_monitoreo,
+                    parent,
+                    false
+                )
 
         return MonitoreoViewHolder(view)
     }
@@ -81,43 +61,109 @@ class MonitoreoAdapter(
         position: Int
     ) {
 
-        val registro = registros[position]
+        val reporte =
+            listaReportes[position]
 
-        holder.tvUrgencia.text =
-            "Reporte #${registro.id_reporte}"
+        holder.tvUrgenciaMonitoreo.text =
+            "Reporte #${reporte.id_reporte}"
 
-        holder.tvTipo.text =
-            "Usuario ${registro.id_usuario}"
+        holder.tvTipoObservacion.text =
+            reporte.nombre_usuario
 
-        holder.tvZona.text =
-            "Invernadero ${registro.id_invernadero}"
+        holder.tvDetalleZona.text =
+            "Invernadero ${reporte.id_invernadero}"
 
-        holder.tvDescripcion.text =
-            "Registro de monitoreo agrícola"
+        holder.tvHoraMonitoreo.text =
+            reporte.fecha_registro
 
-        holder.tvHora.text =
-            registro.fecha_registro
+        val nivel =
+            reporte.nivel_infestacion
+                .trim()
+                .lowercase()
 
-        holder.tvUrgencia.setTextColor(
-            Color.parseColor("#059669")
-        )
+        val colorFondo: Int
+        val colorTexto: Int
 
-        holder.tvUrgencia.backgroundTintList =
+        when {
+
+            nivel.contains("crítico") ||
+                    nivel.contains("critico") -> {
+
+                colorFondo =
+                    Color.parseColor("#FEE2E2")
+
+                colorTexto =
+                    Color.parseColor("#DC2626")
+            }
+
+            nivel.contains("alerta") ||
+                    nivel.contains("warning") -> {
+
+                colorFondo =
+                    Color.parseColor("#FEF3C7")
+
+                colorTexto =
+                    Color.parseColor("#D97706")
+            }
+
+            nivel.contains("estable") ||
+                    nivel.contains("normal") -> {
+
+                colorFondo =
+                    Color.parseColor("#D1FAE5")
+
+                colorTexto =
+                    Color.parseColor("#059669")
+            }
+
+            else -> {
+
+                colorFondo =
+                    Color.parseColor("#E5E7EB")
+
+                colorTexto =
+                    Color.parseColor("#4B5563")
+            }
+        }
+
+        holder.tvUrgenciaMonitoreo.backgroundTintList =
             ColorStateList.valueOf(
-                Color.parseColor("#D1FAE5")
+                colorFondo
             )
 
-        holder.ivIconoTipo.setImageResource(
-            R.drawable.baseline_bug_report_24
+        holder.tvUrgenciaMonitoreo.setTextColor(
+            colorTexto
         )
 
-        holder.ivIconoTipo.imageTintList =
-            ColorStateList.valueOf(
-                Color.parseColor("#059669")
-            )
+        holder.itemView.setOnClickListener {
+
+            if (onItemClick != null) {
+
+                onItemClick.invoke(
+                    reporte
+                )
+
+            } else {
+
+                val activity =
+                    holder.itemView.context
+                            as? FragmentActivity
+
+                activity
+                    ?.supportFragmentManager
+                    ?.beginTransaction()
+                    ?.replace(
+                        R.id.contenedorFragmentos,
+                        DetalleMonitoreoFragment.newInstance(
+                            reporte.id_reporte
+                        )
+                    )
+                    ?.addToBackStack(null)
+                    ?.commit()
+            }
+        }
     }
 
-    override fun getItemCount(): Int {
-        return registros.size
-    }
+    override fun getItemCount(): Int =
+        listaReportes.size
 }

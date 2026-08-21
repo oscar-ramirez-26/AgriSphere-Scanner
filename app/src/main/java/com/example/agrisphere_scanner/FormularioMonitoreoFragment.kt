@@ -13,6 +13,7 @@ import android.widget.Toast
 import android.widget.EditText
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import android.net.Uri
 import android.webkit.MimeTypeMap
@@ -116,7 +117,7 @@ class FormularioMonitoreoFragment : Fragment() {
         // CARGAR INVERNADEROS ASIGNADOS AL USUARIO
         // =====================================================
 
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             try {
 
                 val idUsuario = sharedPref.getInt(
@@ -205,6 +206,8 @@ class FormularioMonitoreoFragment : Fragment() {
 
             } catch (e: Exception) {
 
+                if (e is CancellationException) throw e
+
                 Toast.makeText(
                     requireContext(),
                     "Error al cargar invernaderos: ${e.message}",
@@ -252,7 +255,7 @@ class FormularioMonitoreoFragment : Fragment() {
         // CARGAR CATÁLOGO DE OBSERVABLES DESDE FASTAPI
         // =====================================================
 
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             try {
 
                 val response =
@@ -285,6 +288,8 @@ class FormularioMonitoreoFragment : Fragment() {
                 }
 
             } catch (e: Exception) {
+
+                if (e is CancellationException) throw e
 
                 Toast.makeText(
                     requireContext(),
@@ -594,7 +599,7 @@ class FormularioMonitoreoFragment : Fragment() {
 
             btnEnviarReporte.isEnabled = false
 
-            lifecycleScope.launch {
+            viewLifecycleOwner.lifecycleScope.launch {
                 try {
 
                     val response =
@@ -675,6 +680,8 @@ class FormularioMonitoreoFragment : Fragment() {
                     }
 
                 } catch (e: Exception) {
+
+                    if (e is CancellationException) throw e
 
                     Toast.makeText(
                         requireContext(),
@@ -867,6 +874,8 @@ class FormularioMonitoreoFragment : Fragment() {
             response.isSuccessful
 
         } catch (e: Exception) {
+
+            if (e is CancellationException) throw e
 
             android.util.Log.e(
                 "API_AGRISPHERE",

@@ -11,6 +11,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -125,6 +126,8 @@ class DashboardFragment : Fragment() {
 
             } catch (e: Exception) {
 
+                if (e is CancellationException) throw e
+
                 withContext(Dispatchers.Main) {
                     tvPersonal.text = "--"
                 }
@@ -182,6 +185,8 @@ class DashboardFragment : Fragment() {
                 }
 
             } catch (e: Exception) {
+
+                if (e is CancellationException) throw e
 
                 withContext(Dispatchers.Main) {
 
@@ -246,6 +251,8 @@ class DashboardFragment : Fragment() {
                 }
 
             } catch (e: Exception) {
+
+                if (e is CancellationException) throw e
 
                 withContext(Dispatchers.Main) {
 

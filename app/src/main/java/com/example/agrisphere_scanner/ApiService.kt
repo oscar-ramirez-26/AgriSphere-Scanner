@@ -120,6 +120,12 @@ data class DashboardResponse(
     val plantas_retiradas: List<PlantaRetiradaResumen>
 )
 
+data class CatalogoObservable(
+    val id_observable: Int,
+    val tipo: String,
+    val nombre: String,
+    val descripcion: String? = null
+)
 data class FotosResponse(
     val status: String,
     val message: String,
@@ -159,13 +165,47 @@ data class ReporteHistorialData(
     val id_reporte: Int,
     val fecha_registro: String,
     val id_invernadero: Int,
-    val id_usuario: Int
+    val id_usuario: Int,
+    val nombre_usuario: String,
+    val nivel_infestacion: String
 )
 
 data class HistorialResponse(
     val status: String,
     val message: String,
     val data: List<ReporteHistorialData>
+)
+
+data class ObservableDetalle(
+    val punto_visible: String,
+    val cantidad: Int
+)
+
+data class EvidenciaDetalle(
+    val url_foto: String
+)
+
+data class ReporteMonitoreoDetalleData(
+    val id_reporte: Int,
+    val fecha_registro: String,
+    val id_invernadero: Int,
+    val id_usuario: Int,
+    val nombre_usuario: String,
+    val zona: String,
+    val seccion: String,
+    val temperatura: Double?,
+    val humedad: Double?,
+    val tipo_observacion: String,
+    val especie_tipo: String,
+    val nivel_infestacion: String,
+    val notas: String?,
+    val observables: List<ObservableDetalle>,
+    val evidencias: List<EvidenciaDetalle>
+)
+
+data class DetalleMonitoreoResponse(
+    val status: String,
+    val data: ReporteMonitoreoDetalleData
 )
 
 data class PerfilEmpleadoData(
@@ -385,5 +425,11 @@ interface ApiService {
     suspend fun obtenerCatalogosObservables(
         @Header("Authorization") token: String // Solo si tu endpoint requiere token
     ): Response<List<CatalogoObservable>>
+
+    @GET("api/monitoreo/reportes/{id_reporte}")
+    suspend fun obtenerDetalleMonitoreo(
+        @Header("Authorization") token: String,
+        @Path("id_reporte") idReporte: Int
+    ): Response<DetalleMonitoreoResponse>
 
 }

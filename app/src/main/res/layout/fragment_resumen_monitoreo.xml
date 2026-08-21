@@ -5,8 +5,7 @@
     android:layout_height="match_parent"
     android:background="#F9F9FF">
 
-    <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-        xmlns:app="http://schemas.android.com/apk/res-auto"
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#F9F9FF"
@@ -29,62 +28,6 @@
                 android:layout_marginBottom="16dp"/>
 
             <!-- Filtros -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="#E5E7EB"
-                app:strokeWidth="1dp"
-                app:cardBackgroundColor="#FFFFFF"
-                android:layout_marginBottom="24dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Invernadero"
-                        android:textSize="12sp"
-                        android:textColor="#3D4A3D"
-                        android:layout_marginBottom="4dp"/>
-                    <Spinner
-                        android:id="@+id/spFiltroInvernadero"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:background="@drawable/fondo_redondeado_blanco"
-                        android:backgroundTint="#F0F3FF"
-                        android:layout_marginBottom="12dp"/>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Nivel de Urgencia"
-                        android:textSize="12sp"
-                        android:textColor="#3D4A3D"
-                        android:layout_marginBottom="4dp"/>
-                    <Spinner
-                        android:id="@+id/spFiltroUrgencia"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:background="@drawable/fondo_redondeado_blanco"
-                        android:backgroundTint="#F0F3FF"
-                        android:layout_marginBottom="16dp"/>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnFiltrarMonitoreo"
-                        android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:text="Filtrar"
-                        android:backgroundTint="#006E2F"
-                        app:icon="@android:drawable/ic_menu_search"
-                        app:cornerRadius="25dp"/>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
             <!-- Contenedor de la lista -->
             <com.google.android.material.card.MaterialCardView
@@ -116,7 +59,8 @@
                         android:id="@+id/rvListaMonitoreo"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:nestedScrollingEnabled="false"
+                        android:nestedScrollingEnabled="true"
+                        android:minHeight="420dp"
                         android:paddingTop="8dp"
                         android:paddingBottom="8dp"/>
                 </LinearLayout>

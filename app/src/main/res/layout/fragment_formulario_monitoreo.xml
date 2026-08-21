@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -32,12 +34,12 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="80dp"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:strokeColor="#E5E7EB"
             app:strokeWidth="1dp"
-            app:cardBackgroundColor="#FFFFFF"
-            android:layout_marginBottom="80dp">
+            app:cardBackgroundColor="#FFFFFF">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -45,25 +47,168 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <!-- 1. Ubicación básica -->
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Invernadero" android:textSize="12sp" android:textColor="#006E2F" android:textStyle="bold"/>
-                <Spinner android:id="@+id/spInvernadero" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/fondo_redondeado_blanco" android:backgroundTint="#F9F9FF" android:layout_marginBottom="12dp"/>
 
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Zona" android:textSize="12sp" android:textColor="#006E2F" android:textStyle="bold"/>
-                <Spinner android:id="@+id/spZona" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/fondo_redondeado_blanco" android:backgroundTint="#F9F9FF" android:layout_marginBottom="12dp"/>
+                <!-- ================================================= -->
+                <!-- 1. UBICACIÓN -->
+                <!-- ================================================= -->
 
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sección" android:textSize="12sp" android:textColor="#006E2F" android:textStyle="bold"/>
-                <EditText android:id="@+id/etSeccion" android:layout_width="match_parent" android:layout_height="48dp" android:hint="Ej. Sec 04" android:background="@drawable/fondo_redondeado_blanco" android:backgroundTint="#F9F9FF" android:paddingHorizontal="12dp" android:textSize="14sp" android:layout_marginBottom="16dp"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Invernadero"
+                    android:textSize="12sp"
+                    android:textColor="#006E2F"
+                    android:textStyle="bold" />
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#E5E7EB" android:layout_marginBottom="16dp"/>
+                <Spinner
+                    android:id="@+id/spInvernadero"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@drawable/fondo_redondeado_blanco"
+                    android:backgroundTint="#F9F9FF"
+                    android:layout_marginBottom="12dp" />
 
-                <!-- 2. Temperatura -->
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Temperatura (°C)" android:textSize="12sp" android:textColor="#006E2F" android:textStyle="bold"/>
-                <EditText android:id="@+id/etTemperatura" android:layout_width="match_parent" android:layout_height="48dp" android:inputType="numberDecimal" android:hint="Ej. 24.5" android:background="@drawable/fondo_redondeado_blanco" android:backgroundTint="#F9F9FF" android:paddingHorizontal="12dp" android:textSize="14sp" android:layout_marginBottom="16dp"/>
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#E5E7EB" android:layout_marginBottom="16dp"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Zona"
+                    android:textSize="12sp"
+                    android:textColor="#006E2F"
+                    android:textStyle="bold" />
 
-                <!-- Contenedor dinámico de observables -->
+                <Spinner
+                    android:id="@+id/spZona"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@drawable/fondo_redondeado_blanco"
+                    android:backgroundTint="#F9F9FF"
+                    android:layout_marginBottom="12dp" />
+
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Sección"
+                    android:textSize="12sp"
+                    android:textColor="#006E2F"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etSeccion"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:hint="Ej. Sec 04"
+                    android:background="@drawable/fondo_redondeado_blanco"
+                    android:backgroundTint="#F9F9FF"
+                    android:paddingHorizontal="12dp"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="16dp" />
+
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#E5E7EB"
+                    android:layout_marginBottom="16dp" />
+
+
+                <!-- ================================================= -->
+                <!-- 2. DATOS DE LA OBSERVACIÓN -->
+                <!-- ================================================= -->
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tipo de Observación"
+                    android:textSize="12sp"
+                    android:textColor="#006E2F"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/spTipoObservacion"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@drawable/fondo_redondeado_blanco"
+                    android:backgroundTint="#F9F9FF"
+                    android:layout_marginBottom="12dp" />
+
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Especie/Tipo"
+                    android:textSize="12sp"
+                    android:textColor="#006E2F"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/spEspecieTipo"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@drawable/fondo_redondeado_blanco"
+                    android:backgroundTint="#F9F9FF"
+                    android:layout_marginBottom="12dp" />
+
+
+                <!-- Campo cuando se selecciona "Otro" -->
+                <LinearLayout
+                    android:id="@+id/layoutOtro"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone"
+                    android:layout_marginBottom="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Especificar Otro"
+                        android:textSize="12sp"
+                        android:textColor="#006E2F"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/etOtroEspecie"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:hint="Nombre de la especie..."
+                        android:background="@drawable/fondo_redondeado_blanco"
+                        android:backgroundTint="#F9F9FF"
+                        android:paddingHorizontal="12dp"
+                        android:textSize="14sp" />
+
+                </LinearLayout>
+
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Nivel de Infestación"
+                    android:textSize="12sp"
+                    android:textColor="#006E2F"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/spNivelUrgencia"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@drawable/fondo_redondeado_blanco"
+                    android:backgroundTint="#F9F9FF"
+                    android:layout_marginBottom="16dp" />
+
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#E5E7EB"
+                    android:layout_marginBottom="16dp" />
+
+
+                <!-- ================================================= -->
+                <!-- 3. OBSERVABLES -->
+                <!-- ================================================= -->
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -71,59 +216,106 @@
                     android:gravity="center_vertical"
                     android:layout_marginBottom="8dp">
 
-                    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Observable" android:textSize="12sp" android:textColor="#006E2F" android:textStyle="bold"/>
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Observable"
+                        android:textSize="12sp"
+                        android:textColor="#006E2F"
+                        android:textStyle="bold" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnAgregarObservable"
                         style="@style/Widget.MaterialComponents.Button.TextButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="+ Agregar"
-                        android:textColor="#22C55E"/>
+                        android:text="+ AGREGAR"
+                        android:textColor="#22C55E" />
+
                 </LinearLayout>
+
 
                 <LinearLayout
                     android:id="@+id/contenedorObservables"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:layout_marginBottom="16dp"/>
+                    android:layout_marginBottom="16dp" />
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#E5E7EB" android:layout_marginBottom="16dp"/>
 
-                <!-- 3. Observación dinámica -->
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tipo de Observación" android:textSize="12sp" android:textColor="#006E2F" android:textStyle="bold"/>
-                <Spinner android:id="@+id/spTipoObservacion" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/fondo_redondeado_blanco" android:backgroundTint="#F9F9FF" android:layout_marginBottom="12dp"/>
-
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Especie/Tipo" android:textSize="12sp" android:textColor="#006E2F" android:textStyle="bold"/>
-                <Spinner android:id="@+id/spEspecieTipo" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/fondo_redondeado_blanco" android:backgroundTint="#F9F9FF" android:layout_marginBottom="12dp"/>
-
-                <LinearLayout android:id="@+id/layoutOtro" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" android:layout_marginBottom="12dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Especificar Otro" android:textSize="12sp" android:textColor="#006E2F" android:textStyle="bold"/>
-                    <EditText android:id="@+id/etOtroEspecie" android:layout_width="match_parent" android:layout_height="48dp" android:hint="Nombre de la especie..." android:background="@drawable/fondo_redondeado_blanco" android:backgroundTint="#F9F9FF" android:paddingHorizontal="12dp" android:textSize="14sp"/>
-                </LinearLayout>
-
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Nivel de Infestación" android:textSize="12sp" android:textColor="#006E2F" android:textStyle="bold"/>
-                <Spinner android:id="@+id/spNivelUrgencia" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/fondo_redondeado_blanco" android:backgroundTint="#F9F9FF" android:layout_marginBottom="16dp"/>
-
-                <!-- 4. Evidencia -->
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Notas" android:textSize="12sp" android:textColor="#006E2F" android:textStyle="bold"/>
-
-                <EditText android:id="@+id/etNotas" android:layout_width="match_parent" android:layout_height="100dp" android:gravity="top|start" android:inputType="textMultiLine" android:hint="Describa los hallazgos observados..." android:background="@drawable/fondo_redondeado_blanco" android:backgroundTint="#F9F9FF" android:padding="12dp" android:textSize="14sp" android:layout_marginBottom="24dp"/>
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:background="#E5E7EB"
-                    android:layout_marginBottom="16dp"/>
+                    android:layout_marginBottom="16dp" />
 
-                <!-- 5. Evidencia fotográfica -->
+
+                <!-- ================================================= -->
+                <!-- 4. DATOS COMPLEMENTARIOS -->
+                <!-- ================================================= -->
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Temperatura (°C)"
+                    android:textSize="12sp"
+                    android:textColor="#006E2F"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etTemperatura"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:hint="Ej. 24.5"
+                    android:inputType="numberDecimal|numberSigned"
+                    android:background="@drawable/fondo_redondeado_blanco"
+                    android:backgroundTint="#F9F9FF"
+                    android:paddingHorizontal="12dp"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="16dp" />
+
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Notas"
+                    android:textSize="12sp"
+                    android:textColor="#006E2F"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etNotas"
+                    android:layout_width="match_parent"
+                    android:layout_height="100dp"
+                    android:gravity="top|start"
+                    android:inputType="textMultiLine"
+                    android:hint="Describa los hallazgos observados..."
+                    android:background="@drawable/fondo_redondeado_blanco"
+                    android:backgroundTint="#F9F9FF"
+                    android:padding="12dp"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="24dp" />
+
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#E5E7EB"
+                    android:layout_marginBottom="16dp" />
+
+
+                <!-- ================================================= -->
+                <!-- 5. EVIDENCIA FOTOGRÁFICA -->
+                <!-- ================================================= -->
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Evidencia fotográfica"
                     android:textSize="12sp"
                     android:textColor="#006E2F"
-                    android:textStyle="bold"/>
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvFotosSeleccionadas"
@@ -133,7 +325,7 @@
                     android:textSize="13sp"
                     android:textColor="#6B7280"
                     android:layout_marginTop="6dp"
-                    android:layout_marginBottom="8dp"/>
+                    android:layout_marginBottom="8dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSeleccionarFotos"
@@ -146,9 +338,13 @@
                     app:icon="@android:drawable/ic_menu_gallery"
                     app:iconTint="#006E2F"
                     app:cornerRadius="12dp"
-                    android:layout_marginBottom="24dp"/>
+                    android:layout_marginBottom="24dp" />
 
-                <!-- 6. Botones de acción -->
+
+                <!-- ================================================= -->
+                <!-- 6. ENVIAR -->
+                <!-- ================================================= -->
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnEnviarReporte"
                     android:layout_width="match_parent"
@@ -157,9 +353,12 @@
                     android:backgroundTint="#006E2F"
                     app:icon="@android:drawable/ic_menu_send"
                     app:cornerRadius="28dp"
-                    android:layout_marginBottom="12dp"/>
+                    android:layout_marginBottom="12dp" />
 
             </LinearLayout>
+
         </com.google.android.material.card.MaterialCardView>
+
     </LinearLayout>
+
 </ScrollView>

@@ -165,11 +165,40 @@ class AsistenciaIndividualFragment : Fragment() {
 
             try {
 
-                val fechaActual =
+                // =====================================================
+                // RANGO: ÚLTIMOS 8 DÍAS
+                // =====================================================
+
+                val formatoFecha =
                     SimpleDateFormat(
                         "yyyy-MM-dd",
                         Locale.US
-                    ).format(Date())
+                    )
+
+                val calendario =
+                    Calendar.getInstance()
+
+                // Hoy
+                val fechaFin =
+                    formatoFecha.format(
+                        calendario.time
+                    )
+
+                // Hace 7 días + hoy = rango de 8 días
+                calendario.add(
+                    Calendar.DAY_OF_YEAR,
+                    -7
+                )
+
+                val fechaInicio =
+                    formatoFecha.format(
+                        calendario.time
+                    )
+
+
+                // =====================================================
+                // SESIÓN
+                // =====================================================
 
                 val sharedPreferences =
                     requireContext().getSharedPreferences(
@@ -194,14 +223,20 @@ class AsistenciaIndividualFragment : Fragment() {
                     return@launch
                 }
 
+
+                // =====================================================
+                // CONSULTAR REPORTE DE ASISTENCIA
+                // =====================================================
+
                 val response =
                     RetrofitClient.apiService
                         .obtenerReporteAsistencia(
                             token = "Bearer $token",
-                            fechaInicio = fechaActual,
-                            fechaFin = fechaActual,
+                            fechaInicio = fechaInicio,
+                            fechaFin = fechaFin,
                             workerId = workerId
                         )
+
 
                 if (
                     response.isSuccessful &&
@@ -211,8 +246,15 @@ class AsistenciaIndividualFragment : Fragment() {
                     val registrosApi =
                         response.body()!!.data
 
+
+                    // =================================================
+                    // RESUMEN DEL DÍA ACTUAL
+                    // =================================================
+
                     val resumenHoy =
-                        registrosApi.firstOrNull()
+                        registrosApi.firstOrNull {
+                            it.fecha == fechaFin
+                        }
 
                     if (resumenHoy != null) {
 
@@ -244,34 +286,45 @@ class AsistenciaIndividualFragment : Fragment() {
                         tvSalidaAnticipadaHoy.text = "0 min"
                     }
 
+
+                    // =================================================
+                    // HISTORIAL DE LOS ÚLTIMOS 8 DÍAS
+                    // MÁS RECIENTE PRIMERO
+                    // =================================================
+
                     val registrosPantalla =
-                        registrosApi.map { registro ->
+                        registrosApi
+                            .sortedByDescending {
+                                it.fecha
+                            }
+                            .map { registro ->
 
-                            val estado =
-                                if (registro.minutos_retardo > 0) {
-                                    "Retardo"
-                                } else {
-                                    "Asistencia"
-                                }
+                                val estado =
+                                    if (registro.minutos_retardo > 0) {
+                                        "Retardo"
+                                    } else {
+                                        "Asistencia"
+                                    }
 
-                            val horasTexto =
-                                String.format(
-                                    Locale.US,
-                                    "%.1f h",
-                                    registro.horas_totales
+                                val horasTexto =
+                                    String.format(
+                                        Locale.US,
+                                        "%.1f h",
+                                        registro.horas_totales
+                                    )
+
+                                RegistroAsistenciaDummy(
+                                    nombreEmpleado,
+                                    "${registro.fecha} • $horasTexto",
+                                    estado,
+                                    if (registro.minutos_retardo > 0) {
+                                        "${registro.minutos_retardo} min tarde"
+                                    } else {
+                                        "A tiempo"
+                                    }
                                 )
+                            }
 
-                            RegistroAsistenciaDummy(
-                                nombreEmpleado,
-                                "${registro.fecha} • $horasTexto",
-                                estado,
-                                if (registro.minutos_retardo > 0) {
-                                    "${registro.minutos_retardo} min tarde"
-                                } else {
-                                    "A tiempo"
-                                }
-                            )
-                        }
 
                     recyclerView.adapter =
                         AsistenciaAdapter(
@@ -279,11 +332,12 @@ class AsistenciaIndividualFragment : Fragment() {
                         ) {
                         }
 
+
                     if (registrosPantalla.isEmpty()) {
 
                         Toast.makeText(
                             requireContext(),
-                            "No hay registros de asistencia para hoy",
+                            "No hay registros de asistencia en los últimos 8 días",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
